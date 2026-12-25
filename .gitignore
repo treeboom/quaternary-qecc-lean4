@@ -1,0 +1,22 @@
+# Lean 4 build artifacts
+lean/.lake/
+*.olean
+*.ilean
+*.c.o
+*.c
+*.trace
+
+# Python caches & Numba JIT cache
+__pycache__/
+*.py[cod]
+*.nbc
+*.nbi
+.pytest_cache/
+
+# Local arXiv upload tarball (generated locally)
+arxiv_submission.tar.gz
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp

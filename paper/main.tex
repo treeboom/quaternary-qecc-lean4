@@ -1,0 +1,413 @@
+\pdfoutput=1
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{hyperref}
+\usepackage{enumitem}
+\usepackage{microtype}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Qcode}[3]{[\![#1,\,#2,\,#3]\!]}
+\newcommand{\wt}{\operatorname{wt}}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\SL}{\operatorname{SL}}
+
+\title{\textbf{Explicit Quaternary Stabilizer Codes via $\mathbb{F}_4$-Multiplier Puncturing and Mathlib-Free Lean~4 Kernel Verification}}
+
+\author{W.~P.~Huibregtse}
+
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+We construct, tabulate, and machine-certify explicit quaternary ($q = 4$) quantum stabilizer codes via $\F_4$-multiplier puncturing $P_{\F_4}(S) = P_s(S)$ (established by Rains~\cite{Rains1999nonbin} and Ketkar et~al.~\cite{Ketkar2006}, and noted qualitatively for Bierbrauer--Edel codes by Ezerman et~al.~\cite[Section~VI-A]{EGLOO2025}). Quantifying why automated binary puncturing left hundreds of open gaps beneath Bierbrauer--Edel~\cite{BierbrauerEdel2000} and \texttt{codetables.de}~\cite{Grassl2007tables} quaternary parents, we show that prime-field binary puncturing $P_{\F_2}(S)$ collapses to the trivial one-dimensional subspace $\langle \mathbf{1} \rangle$ on $8$ of $13$ proven-pure $\F_4$-linear parents (and is restricted to weights $\equiv 0, 3 \pmod{4} \le 67$ on $\Qcode{91}{79}{5}_4$, matching the exact lengths already present on \texttt{codetables.de}), whereas computing $P_{\F_4}(S)$ expands the puncture space by up to $+85$ bits (e.g., $\dim_{\F_2} = 110$ vs.\ $25$ on $\Qcode{91}{79}{5}_4$, and $54$ vs.\ $1$ on $\Qcode{85}{65}{7}_4$).
+
+Across $13$ ququart parents, we extract and independently verify \textbf{176 unique direct pure quaternary codes} across distances $d = 5,\dots,11$ with zero rank drops, yielding \textbf{385 strictly improved table cells} relative to live \texttt{codetables.de} and expanded \texttt{CertBounds} (84,842 cells) closed under propagation (December~25, 2026; archived as CSV snapshots for full reproducibility). Auditing against the December~20, 2026 preprint of Li, Ling, Qiu, and Sun (\texttt{arXiv:2612.33468v1})~\cite{LiLingQiuSun2026} and five public December~2026 GitHub/Zenodo quaternary QECC collections~\cite{GitHub2026Collections} shows that $36$ direct codes match concurrent December~2026 releases, while \textbf{140 direct pure quaternary codes} (\textbf{134 propagation-irreducible}) and \textbf{304 propagated $q = 4$ table cells} strictly improve every audited source ($379$ cells vs.\ live tables plus~\cite{LiLingQiuSun2026}). These include all \textbf{16 exact-optimal $d = 5$ codes} $\Qcode{n}{n-11}{5}_4$ ($47 \le n \le 62$, raising $4$--$5 \to 5$ against external LP ceilings) and \textbf{2 all-source $+2$ distance jumps}, $\Qcode{48}{19}{11}_4$ ($9$--$15 \to 11$--$15$) and $\Qcode{48}{22}{10}_4$ ($8$--$13 \to 10$--$13$). For $11$ of $13$ parents ($154/176$ unique codes) we prove $d_{\text{pure}}(S) \ge d$ unconditionally from scratch via an elementary \emph{Extended Lagrange--Vandermonde Theorem} over $\F_{64}$ and $\F_{256}$ or exhaustive syndrome injectivity; for the remaining $2$ EGLOO parents we prove $d^\perp \ge 40$ and $d^\perp \ge 15$ unconditionally via cyclic and coprime-stride constacyclic BCH bounds (importing $d(S) \ge 8, 10$ from~\cite{EGLOO2025}).
+
+To provide zero-trust formal certainty without Mathlib, SAT/SMT solvers, or compiler reflection (\texttt{native\_decide}), we build a standalone Lean~4.37.1 verification engine (\texttt{QECCProof}: $1{,}981$ lines of core theory, $129$ core theorems; clean build $2\text{ min }42\text{ s}$; externally replayed via \texttt{leanchecker} in $1\text{ min }23\text{ s}$) combining $\F_{64}$ Lagrange--Vandermonde certification, conformal-symplectic puncturing, and 64-bit GMP bit-sliced checkers. The Lean~4 kernel unconditionally certifies all $7$ length-64 Bierbrauer--Edel parents ($d = 5,\dots,11$) and \textbf{all 85 punctured quaternary codes derived from them} ($84/85$ strictly new and propagation-irreducible over all audited December~2026 sources, including all $16$ exact-optimal $d = 5$ codes and $\Qcode{48}{19}{11}_4$)---totaling \textbf{361 code theorems across 92 formalized quaternary codes} ($490$ theorems across $4{,}129$ lines) using exclusively standard Lean axioms.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Quantum error-correcting codes, quaternary stabilizer codes, conformal-symplectic puncturing, Lagrange--Vandermonde purity, formal verification, Lean~4.
+
+% ==============================================================================
+\section{Introduction}
+\label{sec:intro}
+
+Quaternary quantum error-correcting codes (ququart stabilizer codes, $q = 4$) protect $k$ logical $4$-dimensional qudits using $n$ physical ququarts---equivalently pairs of physical qubits under grouped error models---while correcting any Pauli error affecting at most $t = \lfloor (d-1)/2 \rfloor$ ququarts~\cite{Calderbank1998,Gottesman1997,Rains1999nonbin,Ketkar2006}. Determining finite-length lower and upper bounds on the maximum achievable distance $d_{\max}(n, k)_4$ of an additive stabilizer code $\Qcode{n}{k}{d}_4$---and certifying explicit check matrices with independently auditable, machine-checked proofs---forms a central problem of computational quantum coding theory.
+
+Markus Grassl's online catalog \texttt{codetables.de}~\cite{Grassl2007tables,Grassl2007magma} and Bryan Sanchez's 84,842-cell multi-alphabet \texttt{CertBounds} atlas~\cite{Sanchez2026} serve as the standard reference tables. Although algebraic parent families over $\F_4$ and $\F_{16}$ have been known since Bierbrauer and Edel's quantum twisted codes~\cite{BierbrauerEdel2000} and were recently expanded by Ezerman, Grassl, Ling, \"Ozbudak, and \"Ozkaya (EGLOO)~\cite{EGLOO2025}, hundreds of intermediate lengths $n < N$ remained open in live tables. Concurrent December~2026 advances---notably bivariate-polynomial trace codes by Li, Ling, Qiu, and Sun~\cite{LiLingQiuSun2026} (December~20, 2026) and public GitHub code collections~\cite{GitHub2026Collections}---have begun closing portions of this frontier, making rigorous, transparent prior-art accounting essential.
+
+\subsection{Contributions and Three-Tier Prior-Art Audit}
+\label{sec:contributions}
+We report every parameter improvement against a fully reproducible \textbf{three-tier prior-art audit} (\texttt{scripts/audit\_2026\_prior\_art.py}, using Git-tracked 5,150-cell snapshots in \texttt{data/}, audited December~25, 2026) covering \emph{specifically} eight quaternary sources: live \texttt{codetables.de}~\cite{Grassl2007tables}, expanded \texttt{CertBounds}~\cite{Sanchez2026}, \texttt{arXiv:2612.33468v1}~\cite{LiLingQiuSun2026}, and five public December~2026 GitHub/Zenodo quaternary QECC collections~\cite{GitHub2026Collections}. We emphasize candidly that this audit does not exhaustively cover all journal articles, preprints, or Zenodo records outside those eight named sources, so unindexed external constructions cannot be excluded. Our contribution is the \emph{explicitly tabulated, verified matrix catalog and Lean~4 formalization}, rather than a new puncturing method:
+
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Quantitative Diagnosis of Prime-Field vs.\ $\F_4$-Multiplier Puncturing (Section~\ref{sec:conformal}).}
+  Computing Ketkar et~al.'s~\cite[Section~XII]{Ketkar2006} $\F_4$-multiplier puncture space $P_s(S) = P_{\F_4}(S)$ on $13$ proven-pure quaternary parents shows why live \texttt{codetables.de}---which already applies binary puncturing $P_{\F_2}(S)$ to quaternary parents such as $\Qcode{91}{79}{5}_4$---missed hundreds of intermediate lengths: $P_{\F_2}(S)$ collapses to $\langle \mathbf{1} \rangle$ on $8$ of $13$ parents, whereas $P_{\F_4}(S)$ expands up to $\dim_{\F_2} = 110$ ($+85$ bits, Figure~\ref{fig:conformal_q4}B).
+  \item \textbf{304 Strictly New Quaternary Bounds Across All Eight Audited Sources (Section~\ref{sec:conformal}, Tables~\ref{tab:parents_summary}--\ref{tab:flagship_records}).}
+  Extracting explicit multipliers from $P_{\F_4}(S)$ produces \textbf{176 unique direct pure $q = 4$ codes} across $d = 5,\dots,11$ with \emph{zero rank drops}, yielding:
+  \begin{itemize}[leftmargin=*,nosep]
+    \item \textbf{Tier~1 (vs.\ Live \texttt{codetables.de} + Expanded \texttt{CertBounds} 84k + propagation):} \textbf{385 strictly improved $q = 4$ cells}, $16$ exact-optimal $d = 5$ closures, and $7$ live-$+2$ jumps.
+    \item \textbf{Tier~2 (+ \texttt{arXiv:2612.33468v1}~\cite{LiLingQiuSun2026}, Dec.~20, 2026 + propagation):} \textbf{379 strictly improved $q = 4$ cells} ($176/176$ direct codes intact), $16$ exact-optimal closures, and $4$ $+2$ jumps ($\Qcode{48}{19}{11}_4$, $\Qcode{48}{22}{10}_4$, $\Qcode{55}{35}{8}_4$, $\Qcode{56}{35}{8}_4$).
+    \item \textbf{Tier~3 (+ Five Public Dec.~2026 GitHub/Zenodo Quaternary Collections~\cite{GitHub2026Collections} + propagation):} \textbf{304 strictly improved $q = 4$ cells} (\textbf{140 novel direct pure codes}, of which \textbf{134 are propagation-irreducible}; $36$ direct codes match concurrent Dec.~2026 releases, chiefly $27/29$ children of $\Qcode{91}{79}{5}_4$ and $\Qcode{56}{36}{7}_4$ in \texttt{verifyhash/boolean-circuits} v1.4.0). The $6$ remaining novel direct codes ($\Qcode{56}{32}{8}_4$, $\Qcode{57}{33}{8}_4$, $\Qcode{58}{34}{8}_4$, $\Qcode{59}{39}{7}_4$, $\Qcode{58}{46}{5}_4$, $\Qcode{61}{49}{5}_4$) supply direct \emph{pure} constructions at cells also reachable via impure propagation from our BE64 codes. Crucially, \textbf{84 of our 85 Lean~4-verified BE64 codes}, \textbf{all 16 exact-optimal $d = 5$ codes} ($\Qcode{47}{36}{5}_4$ through $\Qcode{62}{51}{5}_4$, matching external LP upper bounds $d_{\max} \le 5$), and \textbf{2 all-source $+2$ jumps} ($\Qcode{48}{19}{11}_4$ and $\Qcode{48}{22}{10}_4$) are propagation-irreducible and strictly improve every audited source (Figure~\ref{fig:conformal_q4}A).
+  \end{itemize}
+  \item \textbf{Algebraic Purity Proofs and Explicit Trust Boundaries (Section~\ref{sec:lagrange}).}
+  We establish an elementary \emph{Extended Lagrange--Vandermonde Pure-Distance Theorem} over $\F_{64}$ and $\F_{256}$ that proves $d_{\text{pure}}(S) \ge d$ unconditionally from scratch for all $10$ Bierbrauer--Edel parents ($n = 64, 85$), compressing distance-$11$ verification by $2.4 \times 10^{10}\times$ relative to meet-in-the-middle syndrome enumeration ($240$ bit-sliced checks vs.\ $5.82 \times 10^{12}$ syndromes, Figure~\ref{fig:lean_q4}A), supplemented by exhaustive $\mathcal{W}_{\le 2}$ checks on $\Qcode{91}{79}{5}_4$ and explicit cyclic/constacyclic BCH dual-distance bounds for the two remaining EGLOO parents.
+  \item \textbf{Standalone, Mathlib-Free Lean~4 Kernel Certification (Section~\ref{sec:lean}, Table~\ref{tab:lean}).}
+  Our zero-dependency Lean~4.37.1 quaternary engine ($1{,}981$ lines of core theory, $129$ core theorems; zero Mathlib, zero SAT/SMT solvers, zero \texttt{sorry}, zero \texttt{native\_decide}; externally replayed via \texttt{leanchecker}) unconditionally certifies all $7$ length-64 Bierbrauer--Edel parents ($d = 5,\dots,11$) and \textbf{all 85 punctured quaternary children}---totaling \textbf{361 code theorems across 92 formalized quaternary codes} ($490$ theorems across $4{,}129$ lines) using exclusively standard axioms.
+\end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig1_quaternary_puncturing_results}
+\caption{\textbf{Quaternary $\F_4$-multiplier puncturing results across 13 proven-pure parents (304 novel $q=4$ cells over all eight audited sources; 385 vs.\ live \texttt{codetables.de} + \texttt{CertBounds}).} \textbf{(A)} Parameter map $(n, k)$ separating the $304$ strictly novel $q = 4$ cells ($16$ golden stars closed to exact optimal $d = 5$ at $n = 47,\dots,62$, $2$ red diamonds achieving all-source $+2$ jumps at $\Qcode{48}{19}{11}_4$ and $\Qcode{48}{22}{10}_4$, $122$ novel direct codes, and $164$ novel propagated cells) from $81$ cells shared with concurrent Dec.~2026 GitHub/Zenodo/arXiv sources (open gray circles, still surpassing live registries). \textbf{(B)} Dimension contrast between prime-field $P_{\F_2}(S)$ (trivial $\dim = 1$ on $8$ of $13$ parents) and Ketkar et~al.'s~\cite{Ketkar2006} $\F_4$-multiplier space $P_{\F_4}(S) = P_s(S)$ (up to $\dim_{\F_2} = 110$, $+85$ bits).}
+\label{fig:conformal_q4}
+\end{figure}
+
+% ==============================================================================
+\section{Conformal-Symplectic $\mathbb{F}_4$-Multiplier Puncturing}
+\label{sec:conformal}
+
+\subsection{Trace-Symplectic Stabilizer Formalism over $\F_4$}
+Let $\F_4 = \{0, 1, a, a^2\}$ with $a^2 + a + 1 = 0$ and absolute trace $\Tr_{\F_4/\F_2}(x) = x + x^2 \in \F_2$ ($\Tr(0) = \Tr(1) = 0$, $\Tr(a) = \Tr(a^2) = 1$). The $n$-ququart Pauli group modulo phase is modeled by $V = \F_4^n \times \F_4^n$ with Pauli weight $\wt(x \mid z) = |\{j \in \{0,\dots,n-1\} : (x_j, z_j) \neq (0, 0)\}|$ and trace-symplectic alternating bilinear form~\cite{Rains1999nonbin,Ketkar2006}:
+\begin{equation}
+  \label{eq:trace_symp}
+  \langle (x \mid z),\, (x' \mid z') \rangle_{\Tr} \;=\; \sum_{j=0}^{n-1} \Tr_{\F_4/\F_2}\!\bigl(x_j z'_j + z_j x'_j\bigr) \;\in\; \F_2.
+\end{equation}
+An additive $\Qcode{n}{k}{d}_4$ stabilizer code is an $\F_2$-linear subspace $S \subseteq S^\perp$ of dimension $r_2 = 2(n - k)$ over $\F_2$ (equivalently $r_4 = n - k$ ququart redundancies, represented by an $r_2 \times 2n$ check matrix $H = [H_X \mid H_Z]$ over $\F_4$ of $\F_2$-rank $r_2$ whose rows pairwise commute under~\eqref{eq:trace_symp}). The minimum distance is $d = \min\{\wt(v) : v \in S^\perp \setminus S\}$, the dual distance is $d^\perp = \min\{\wt(u) : u \in S \setminus \{0\}\}$, and the code is \emph{pure} if $d_{\text{pure}}(S) := \min\{\wt(v) : v \in S^\perp \setminus \{0\}\} = \min(d, d^\perp) \ge d$.
+
+\subsection{The $\F_4$-Multiplier Puncture Code $P_{\F_4}(S)$ (Rains 1999; Ketkar et~al.\ 2006; EGLOO 2025)}
+Rains~\cite{Rains1999nonbin} introduced the classical puncture code to govern coordinate deletion while preserving self-orthogonality, using prime-field multipliers in $\F_2^N$ for general characteristic-2 additive codes and $\F_4^N$ multipliers for $\F_{16}$-linear Hermitian codes. Ketkar, Klappenecker, Kumar, and Sarvepalli~\cite[Section~XII, Theorem~63]{Ketkar2006} subsequently generalized the $\F_q$-multiplier puncture code to \emph{arbitrary} additive stabilizer codes $S \subseteq \F_q^{2N}$ via the Euclidean-dual space $P_s(S) = \{(x_j z'_j - z_j x'_j)_{j=0}^{N-1} : (x\mid z), (x'\mid z') \in S\}^\perp \subseteq \F_q^N$ and proved distance and purity preservation under $(x_j, z_j) \mapsto (x_j, \lambda_j z_j)$ in all characteristics. More recently, Ezerman et~al.~\cite[Section~VI-A]{EGLOO2025} studied the puncture codes of Bierbrauer--Edel quantum twisted codes and noted that puncturing to many intermediate lengths is possible without providing an explicit catalog, while \texttt{codetables.de}~\cite{Grassl2007tables} already applies binary puncturing $P_{\F_2}(S)$ to quaternary codes (for instance, shortening $\Qcode{91}{79}{5}_4$ to lengths $52, 55, 56, 59, 60, 67$---precisely the weights $\equiv 0, 3 \pmod{4} \le 67$ attainable in $P_{\F_2}$). Our work supplies the complete quantitative evaluation of $P_{\F_4}(S) = P_s(S)$, the explicit verified check matrices, and formal Lean~4 proofs.
+
+\begin{definition}[Trace-Symplectic $\F_4$-Multiplier Puncture Code $P_{\F_4}(S)$~\cite{Rains1999nonbin,Ketkar2006}]
+\label{def:pf4}
+Let $S = \operatorname{row}_{\F_2}(H) \subseteq \F_4^{2N}$ be an additive quaternary stabilizer code with check matrix $H = [H_X \mid H_Z] \in \F_4^{r_2 \times 2N}$. Define the $\F_2$-linear multiplier space $P_{\F_4}(S) \subseteq \F_4^N$ by
+\begin{equation}
+  \label{eq:pf4}
+  P_{\F_4}(S) \;=\; \Bigl\{\lambda \in \F_4^N \;:\; \sum_{j=0}^{N-1} \Tr_{\F_4/\F_2}\!\bigl(\lambda_j (H_{X,i,j} H_{Z,k,j} + H_{Z,i,j} H_{X,k,j})\bigr) = 0\;\;\forall\, 0 \le i < k < r_2\Bigr\}.
+\end{equation}
+Because $S$ commutes, $\mathbf{1} \in P_{\F_4}(S)$, so $\dim_{\F_2}(P_{\F_4}(S)) \ge 1$. Whenever $S$ is $\F_4$-linear (which holds for all $13$ ququart parents in Table~\ref{tab:parents_summary}), $P_{\F_4}(S)$ coincides identically with Ketkar et~al.'s $\F_4$-Euclidean puncture code $P_s(S)$~\cite[Section~XII]{Ketkar2006}.
+\end{definition}
+
+Because the Frobenius squaring map $x \mapsto x^2$ is an automorphism of $\F_4$, every nonzero multiplier $\lambda_j \in \F_4^\times$ has a unique square root $\mu_j = \lambda_j^2 \in \F_4^\times$ satisfying $\mu_j^2 = \lambda_j$ ($\sqrt{1} = 1$, $\sqrt{a} = a^2$, $\sqrt{a^2} = a$). For any $\lambda \in P_{\F_4}(S)$ with support $J = \supp(\lambda) \subseteq \{0,\dots,N-1\}$ of size $m = |J|$, define the length-$m$ conformal-punctured check matrix $H' = [H'_X \mid H'_Z] \in \F_4^{r_2 \times 2m}$ by
+\begin{equation}
+  \label{eq:punct_char2}
+  H'_{X,i,j} \;=\; \mu_j H_{X,i,j}, \qquad H'_{Z,i,j} \;=\; \mu_j H_{Z,i,j} \qquad (j \in J).
+\end{equation}
+This symmetric scaling is locally Clifford-equivalent to Ketkar et~al.'s asymmetric scaling $(H_{X,i,j}, \lambda_j H_{Z,i,j})$ via $\operatorname{diag}(\mu_j, \mu_j^{-1}) \in \SL_2(\F_4)$ at each coordinate $j \in J$, while keeping $(X, Z)$ completely symmetric for Lean~4 formalization.
+
+\begin{theorem}[Conformal-Symplectic Pure Puncturing~\cite{Rains1999nonbin,Ketkar2006} --- Formalized in Lean~4]
+\label{thm:conformal_puncture}
+Let $S = \operatorname{row}_{\F_2}(H)$ be a \emph{pure} $\Qcode{N}{N - r_4}{\ge d}_4$ stabilizer code ($d_{\text{pure}}(S) \ge d$). Let $\lambda \in P_{\F_4}(S)$ have support $J$ of size $m = |J|$, and let $H'$ be defined by~\eqref{eq:punct_char2}. Then:
+\begin{enumerate}[leftmargin=*,nosep]
+  \item \textbf{Commutativity:} $H'$ is trace-symplectic self-orthogonal ($S' = \operatorname{row}_{\F_2}(H') \subseteq (S')^\perp$).
+  \item \textbf{Pure Distance Preservation:} Every nonzero centralizer vector $v \in (S')^\perp \setminus \{0\}$ satisfies $\wt(v) \ge d$, i.e., $d_{\text{pure}}(S') \ge d$.
+  \item \textbf{Parameters:} Whenever $\operatorname{rank}_{\F_2}(H') = \operatorname{rank}_{\F_2}(H) = r_2$, $H'$ defines a \emph{pure} $\Qcode{m}{m - r_4}{\ge d}_4$ stabilizer code.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(1) For every $j \in J$, $H'_{X,i,j} H'_{Z,k,j} + H'_{Z,i,j} H'_{X,k,j} = \mu_j^2 (H_{X,i,j} H_{Z,k,j} + H_{Z,i,j} H_{X,k,j}) = \lambda_j (H_{X,i,j} H_{Z,k,j} + H_{Z,i,j} H_{X,k,j})$. Summing the trace over $j \in J$ equals the sum over all $j \in \{0,\dots,N-1\}$ since $\lambda_j = 0$ outside $J$, which vanishes by~\eqref{eq:pf4}.
+
+(2) Given $v = (v_X \mid v_Z) \in (S')^\perp \setminus \{0\}$, define the zero-padded lifted vector $w \in \F_4^{2N}$ by $(w_{X,j}, w_{Z,j}) = (\mu_j v_{X,j}, \mu_j v_{Z,j})$ for $j \in J$ and $(0, 0)$ for $j \notin J$. Since $\mu_j \neq 0$ on $J$, $w \neq 0$ and $\wt(w) = \wt(v)$. For every check row $i$,
+\[
+  \langle H_i, w \rangle_{\Tr} \;=\; \sum_{j \in J} \Tr_{\F_4/\F_2}\!\bigl(H_{X,i,j} (\mu_j v_{Z,j}) + H_{Z,i,j} (\mu_j v_{X,j})\bigr) \;=\; \sum_{j \in J} \Tr_{\F_4/\F_2}\!\bigl(H'_{X,i,j} v_{Z,j} + H'_{Z,i,j} v_{X,j}\bigr) \;=\; \langle H'_i, v \rangle_{\Tr} \;=\; 0,
+\]
+so $w \in S^\perp \setminus \{0\}$. Since $S$ is pure of distance $\ge d$, $\wt(v) = \wt(w) \ge d_{\text{pure}}(S) \ge d$. Statement (3) is immediate.
+\end{proof}
+
+\begin{remark}[Role of Parent Purity vs.\ Impure Puncturing]
+\label{rem:purity}
+As proved by Ketkar et~al.~\cite[Theorem~63]{Ketkar2006}, parent purity $d_{\text{pure}}(S) \ge d$ is \emph{not} required to preserve minimum distance $d(S') \ge d(S)$ when $k' \ge 1$ (iterating the lift-and-puncture cycle $v \mapsto \mu v \mapsto \mu^2 v$ three times yields $\mu^{6} v = v \in S'$ since $\mu_j^3 = 1$, ruling out low-weight logicals even for impure parents). Parent purity \emph{is}, however, essential for two reasons in our work: (i)~it guarantees that every punctured child $S'$ is itself \emph{pure} ($d_{\text{pure}}(S') \ge d$), which is strictly required to apply pure shortening $\Qcode{n}{k}{d}_4 \to \Qcode{n-1}{k+1}{d-1}_4$ during table propagation; and (ii)~it enables the direct one-step kernel proof \texttt{conformal\_puncture\_pure\_distance} in Lean~4 without iterative quotient reasoning.
+\end{remark}
+
+\subsection{Puncture Dimension Explosion and Three-Tier Audited Code Gains}
+Evaluating $P_{\F_2}(S)$ versus $P_{\F_4}(S) = P_s(S)$ across live \texttt{codetables.de} quaternary parents explains why hundreds of open gaps persisted beneath Bierbrauer--Edel~\cite{BierbrauerEdel2000} and EGLOO~\cite{EGLOO2025} codes (Table~\ref{tab:parents_summary} and Figure~\ref{fig:conformal_q4}B). On $8$ of our $13$ proven-pure parents---including all length-64 Bierbrauer--Edel codes with $d \ge 9$, all three length-85 Bierbrauer--Edel codes ($d = 7, 8, 9$), and EGLOO's $\Qcode{97}{73}{8}_4$ and $\Qcode{51}{25}{10}_4$---binary prime-field puncturing $P_{\F_2}(S)$ is literally \emph{trivial} ($\dim_{\F_2} = 1$, admitting zero puncturings), whereas $P_{\F_4}(S)$ expands to $\dim_{\F_2} \in \{8, 10, 16, 22, 38, 50, 54\}$. Even where $P_{\F_2}(S)$ is nontrivial, it misses critical weight parities (on $\Qcode{64}{53}{5}_4$, $P_{\F_2}$ yields only even lengths while $P_{\F_4}$ closes all $24/24$ open holes including all $16$ exact-optimal odd- and even-length codes $n = 47,\dots,62$).
+
+We extract multipliers via exact Gray-code exhaustion whenever $\dim_{\F_2} \le 22$ and random + targeted hill-climbing search for larger dimensions. Every single extracted child across all $13$ parents achieved \emph{zero rank drops} ($\operatorname{rank}_{\F_2}(H') = r_2$) and verified exact trace-symplectic commutativity (independently checked in Python, Lean~4, and the exported executable Magma script). Propagation uses strict purity-aware closure (pure shortening $\Qcode{n}{k}{d}_4 \to \Qcode{n-1}{k+1}{d-1}_4$ only on proven-pure codes, lengthening $\Qcode{n}{k}{d}_4 \to \Qcode{n+1}{k}{d}_4$ guarded by $k \ge 1$, subcode $\Qcode{n}{k}{d}_4 \to \Qcode{n}{k-1}{d}_4$). Table~\ref{tab:parents_summary} gives the complete per-parent breakdown and Table~\ref{tab:flagship_records} highlights our flagship exact-optimal and $+2$-jump records.
+
+\begin{remark}[Diagnostic Sweep Across Other Non-Binary Alphabets ($q \in \{3, 5, 7, 8\}$)]
+\label{rem:other_q}
+We also evaluated prime-field and $\F_q$-multiplier puncturing across $q \in \{3, 5, 7, 8\}$. On qutrits ($q = 3$), prime-field puncturing of EGLOO's $\Qcode{83}{65}{6}_3$ (whose dual distance $d^\perp = 61 \gg 6$ we verified exhaustively over all $3^{18} - 1 = 387{,}420{,}488$ stabilizers) yields $\Qcode{75}{57}{6}_3$, which beats live \texttt{codetables.de} and \texttt{CertBounds} ($5$--$8 \to 6$--$8$) but was matched in \texttt{nondoli11/qutrit-code-records} and strictly dominated in dimension by $\Qcode{75}{59}{6}_3$ in~\cite{LiLingQiuSun2026}. On $q = 7, 8$, exact puncture spectra of candidate parents (e.g., $\Qcode{50}{38}{7}_7$ with minimum puncture weight $28 > 23$, and $\Qcode{65}{51}{8}_8$ missing odd holes $37, 39$ and small holes $15,\dots,19$) yielded no improvements. We therefore focus this study and the accompanying Lean~4 codebase strictly on the quaternary ($q = 4$) results.
+\end{remark}
+
+\begin{table}[t]
+\centering
+\caption{Complete summary of all $13$ quaternary ($q = 4$) parent codes yielding \textbf{176 unique direct pure codes} ($385$ cells vs.\ live \texttt{codetables.de} + \texttt{CertBounds} 84k) and \textbf{140 strictly novel direct codes} (\textbf{134 propagation-irreducible}; \textbf{304 cells} after strict purity-aware propagation) over all eight audited sources~\cite{Grassl2007tables,Sanchez2026,LiLingQiuSun2026,GitHub2026Collections}. Zero rank drops occurred across all extracted codes. ($^\dagger$Raw hits sum to $195$; $19$ cells are hit by two equal-$r_4$ parents with $r_4 \in \{20, 24, 26\}$, giving $195 - 19 = 176$ unique direct codes. $^\ddagger$On \texttt{codetables.de}, $\Qcode{91}{79}{5}_4$ carries construction type \texttt{EzermanGrasslLingOzbudakOzkaya} [added Sept.~29, 2024; not explicitly listed in v2 of \texttt{arXiv:2405.15057}]. $^*$For $\Qcode{97}{73}{8}_4$ and $\Qcode{51}{25}{10}_4$, $d(S) \ge 8, 10$ is imported from~\cite{EGLOO2025} while $d^\perp \ge 40, 15$ is proved unconditionally here.)}
+\label{tab:parents_summary}
+\scriptsize
+\setlength{\tabcolsep}{2.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lcrrrrllc@{}}
+\toprule
+\textbf{Parent Code} & \textbf{Ref.} & \textbf{$r_4$} & \textbf{$\dim P_{\F_2}$} & \textbf{$\dim P_{\F_4}$} & \textbf{Live Hits$^\dagger$} & \textbf{Novel ('26)} & \textbf{Purity Proof (Scope)} & \textbf{Lean~4?} \\
+\midrule
+$\Qcode{64}{53}{5}_4$ & \cite{BierbrauerEdel2000} & $11$ & $18$ & $54$ & $24 / 24$ & \textbf{24 (16 opt.)} & $\F_{64}$ Lagrange + Exhaustive BF (Uncond.) & \textbf{All 24} \\
+$\Qcode{91}{79}{5}_4$ & \cite{Grassl2007tables}$^\ddagger$ & $12$ & $25$ & $110$ & $29 / 29$ & $2$ ($27$ shared) & Exhaustive $\mathcal{W}_{\le 2}$ BF (Uncond.) & Python BF \\
+$\Qcode{64}{50}{6}_4$ & \cite{BierbrauerEdel2000} & $14$ & $18$ & $54$ & $13 / 13$ & \textbf{13} & $\F_{64}$ Lagrange + Exhaustive BF (Uncond.) & \textbf{All 13} \\
+$\Qcode{64}{47}{7}_4$ & \cite{BierbrauerEdel2000} & $17$ & $10$ & $40$ & $27 / 27$ & \textbf{27} & $\F_{64}$ Lagrange--Vandermonde (Uncond.) & \textbf{All 27} \\
+$\Qcode{85}{65}{7}_4$ & \cite{BierbrauerEdel2000} & $20$ & $1$ & $54$ & $21 / 21$ & \textbf{15} (of $20$ unq.) & $\F_{256}$ Lagrange--Vandermonde (Uncond.) & Python \\
+$\Qcode{64}{44}{8}_4$ & \cite{BierbrauerEdel2000} & $20$ & $7$ & $22$ & $9 / 26$ & \textbf{8} ($1$ shared) & $\F_{64}$ Lagrange--Vandermonde (Uncond.) & \textbf{All 9} \\
+$\Qcode{85}{61}{8}_4$ & \cite{BierbrauerEdel2000} & $24$ & $1$ & $38$ & $17 / 19$ & \textbf{16} ($1$ shared) & $\F_{256}$ Lagrange--Vandermonde (Uncond.) & Python \\
+$\Qcode{97}{73}{8}_4$ & \cite{EGLOO2025} & $24$ & $1$ & $50$ & $28 / 30$ & \textbf{11} (of $11$ unq.) & Cyclic BCH $d^\perp \ge 40$ ($d \ge 8$ from~\cite{EGLOO2025})$^*$ & Python \\
+$\Qcode{64}{41}{9}_4$ & \cite{BierbrauerEdel2000} & $23$ & $1$ & $16$ & $6 / 27$ & \textbf{6} & $\F_{64}$ Lagrange--Vandermonde (Uncond.) & \textbf{All 6} \\
+$\Qcode{85}{57}{9}_4$ & \cite{BierbrauerEdel2000} & $28$ & $1$ & $22$ & $12 / 17$ & \textbf{10} ($2$ shared) & $\F_{256}$ Lagrange--Vandermonde (Uncond.) & Python \\
+$\Qcode{64}{38}{10}_4$ & \cite{BierbrauerEdel2000} & $26$ & $1$ & $16$ & $5 / 26$ & \textbf{5} & $\F_{64}$ Lagrange--Vandermonde (Uncond.) & \textbf{All 5} \\
+$\Qcode{51}{25}{10}_4$ & \cite{EGLOO2025} & $26$ & $1$ & $10$ & $3 / 15$ & \textbf{2} (of $2$ unq.) & Constacyclic BCH $b=5$: $d^\perp \ge 15$~\cite{EGLOO2025}$^*$ & Python \\
+$\Qcode{64}{35}{11}_4$ & \cite{BierbrauerEdel2000} & $29$ & $1$ & $8$ & $1 / 27$ & \textbf{1} & $\F_{64}$ Lagrange--Vandermonde (Uncond.) & \textbf{All 1} \\
+\midrule
+\multicolumn{5}{@{}l}{\textbf{Unique Direct Codes}} & \textbf{176} & \textbf{140} (\textbf{134} irred.) & \multicolumn{2}{l@{}}{\textbf{85 BE64 children ($84$ novel) in Lean~4}} \\
+\multicolumn{5}{@{}l}{\textbf{Propagated Cells (T1 / T2 / T3)}} & \textbf{385} & \textbf{379 / 304} & \multicolumn{2}{l@{}}{\textbf{16 exact opt.\ (all tiers); 7 / 4 / 2 $+2$ jumps}} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Flagship quaternary constructions and three-tier prior-art comparison: Tier~1 = live \texttt{codetables.de} + \texttt{CertBounds} 84k; Tier~2 = Tier~1 + \texttt{arXiv:2612.33468v1}~\cite{LiLingQiuSun2026}; Tier~3 = Tier~2 + five Dec.~2026 public GitHub/Zenodo quaternary QECC collections~\cite{GitHub2026Collections}. Lean~4 certifies $d_{\text{pure}} \ge d$ internally; optimality ceilings ($d_{\max} \le 5$) rely on external LP bounds in \texttt{codetables.de}/\texttt{CertBounds}.}
+\label{tab:flagship_records}
+\scriptsize
+\setlength{\tabcolsep}{3.2pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}llllll@{}}
+\toprule
+\textbf{Category} & \textbf{Parameters} & \textbf{Live T1} & \textbf{All '26 T3} & \textbf{New} & \textbf{Status \& Verification} \\
+\midrule
+\textbf{16 Exact Optimal} & $\Qcode{n}{n-11}{5}_4$, $n \in \{47,\dots,62\}$ & $4$--$5$ & $4$--$5$ & \textbf{5 (opt.)} & \textbf{All 16 novel (T1--T3)}; Lean~4 ($d \ge 5$) + BF \\
+\textbf{All-Source $+2$} & $\Qcode{48}{19}{11}_4$ & $9$--$15$ & $9$--$15$ & \textbf{11}--$15$ & \textbf{Novel $+2$ (T1--T3)}; Lean~4 (\texttt{D8\_D11}) \\
+\textbf{All-Source $+2$} & $\Qcode{48}{22}{10}_4$ & $8$--$13$ & $8$--$13$ & \textbf{10}--$13$ & \textbf{Novel $+2$ (T1--T3)}; Lean~4 (\texttt{D8\_D11}) \\
+\midrule
+\textbf{Live $+2$ / T3 $+1$} & $\Qcode{55}{35}{8}_4$ (+ prop.\ $\Qcode{56}{35}{8}_4$) & $6$--$10$ & $7$--$10$ & \textbf{8}--$10$ & \textbf{Novel $+1$ over \texttt{nondoli11}} ($7 \to 8$); Lean~4 \\
+\textbf{Live $+2$ / T2 $+1$} & $\Qcode{55}{38}{7}_4$, $\Qcode{56}{39}{7}_4$, $\Qcode{57}{40}{7}_4$ & $5$--$8$ & $6$--$8$ & \textbf{7}--$8$ & \textbf{Novel $+1$ over~\cite{LiLingQiuSun2026}} ($6 \to 7$); Lean~4 \\
+\textbf{Odd-$r$ $d=5$ ($+1$)} & $\Qcode{n}{n-11}{5}_4$, $n \in \{35,37,39,41,43,\dots,46\}$ & $4$--$6$ & $4$--$6$ & \textbf{5}--$6$ & \textbf{All 8 novel (T1--T3)}; Lean~4 + Direct BF \\
+\midrule
+\textbf{Shared Dec.~'26} & $36$ direct $q=4$ (incl.\ $\Qcode{36}{16}{8}_4$, $\Qcode{56}{36}{7}_4$) & open & matched & matched & Rediscovery vs.~\cite{GitHub2026Collections} (beats live CT/CB) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+% ==============================================================================
+\section{Algebraic Purity Proofs via Extended Lagrange--Vandermonde Interpolation}
+\label{sec:lagrange}
+
+To apply Theorem~\ref{thm:conformal_puncture} with zero unverified purity assumptions---and to enable pure-kernel Lean~4 certification up to $d = 11$, where meet-in-the-middle weight-$\le 5$ syndrome enumeration on $\Qcode{64}{35}{11}_4$ requires $5.82 \times 10^{12}$ operations (and $1.30 \times 10^{12}$ on $\Qcode{48}{19}{11}_4$)---we establish explicit algebraic purity proofs for the Bierbrauer--Edel parent families and state the exact trust boundary for the remaining parents.
+
+\subsection{The $\F_{64}$ Extended Lagrange--Vandermonde Theorem (All Seven Length-64 Parents)}
+All seven Bierbrauer--Edel length-64 codes $\Qcode{64}{64 - 3t - 2}{t + 2}_4$ ($t = 3,\dots,9$, giving $d = 5,\dots,11$) form a strictly nested $\F_4$-linear chain $S_5 \subset S_6 \subset \dots \subset S_{11}$ invariant under cyclic shifts on $\{0,\dots,62\}$ fixing coordinate $63$. Represent $\F_{64} = \F_2[w]/(w^6 + w + 1)$ with subfield $\F_4 = \{0, 1, w^{21}, w^{42}\}$ and set $\beta = w^{13} \in \F_{64} \setminus \F_4$. Define the $64$ distinct evaluation points $\alpha_j = \beta^j$ ($0 \le j \le 62$) and $\alpha_{63} = 0$ (exhausting $\F_{64}$), together with the injective $\F_4$-linear Pauli embedding
+\begin{equation}
+  \label{eq:phi64}
+  \phi : \F_4 \times \F_4 \longrightarrow \F_{64}, \qquad \phi(v_X, v_Z) \;=\; v_Z + \beta v_X.
+\end{equation}
+Because $\beta \notin \F_4$, $\phi(v_X, v_Z) = 0 \iff (v_X, v_Z) = (0, 0)$. By the tower property of field traces, every $u, a \in \F_{64}$ and $(v_X, v_Z) \in \F_4^2$ satisfy
+\begin{equation}
+  \label{eq:trace_bridge}
+  \Tr_{\F_{64}/\F_2}\!\bigl(u \cdot \phi(v_X, v_Z) \cdot a\bigr)
+  \;=\;
+  \Tr_{\F_4/\F_2}\!\Bigl(\Tr_{\F_{64}/\F_4}(u a)\, v_Z \;+\; \Tr_{\F_{64}/\F_4}(u \beta a)\, v_X\Bigr).
+\end{equation}
+
+\begin{theorem}[Extended Lagrange--Vandermonde Pure-Distance Theorem --- Formalized in Lean~4]
+\label{thm:lagrange}
+Let $S \subseteq \F_4^{128}$ be any length-64 ququart stabilizer code whose $\F_2$-rowspace contains the Vandermonde trace rows $h^{(m,e)} = \bigl(\Tr_{\F_{64}/\F_4}(w^e \alpha_j^m) \mid \Tr_{\F_{64}/\F_4}(w^e \beta \alpha_j^m)\bigr)_{j=0}^{63}$ for all $0 \le m \le d - 2$ and $0 \le e \le 5$. Then $S$ has \emph{pure distance} $d_{\text{pure}}(S) \ge d$.
+\end{theorem}
+\begin{proof}
+Let $v = (v_X \mid v_Z) \in S^\perp \setminus \{0\}$ and set $c_j = \phi(v_{X,j}, v_{Z,j}) \in \F_{64}$, so $\wt(c) = \wt(v) \ge 1$ by~\eqref{eq:phi64}. For each $0 \le m \le d - 2$ and $0 \le e \le 5$, orthogonality $\langle h^{(m,e)}, v \rangle_{\Tr} = 0$ and~\eqref{eq:trace_bridge} yield $\Tr_{\F_{64}/\F_2}\!\bigl(w^e \sum_{j=0}^{63} c_j \alpha_j^m\bigr) = 0$. By non-degeneracy of $\Tr_{\F_{64}/\F_2}$, all $d - 1$ consecutive power sums vanish:
+\[
+  \sum_{j=0}^{63} c_j \alpha_j^m \;=\; 0 \;\in\; \F_{64} \qquad (0 \le m \le d - 2).
+\]
+Suppose for contradiction that $|\supp(c)| \le d - 1$, pick $j_0 \in \supp(c)$, and form the Lagrange vanishing polynomial $P(X) = \prod_{j \in \supp(c) \setminus \{j_0\}} (X + \alpha_j) = \sum_{m=0}^{d-2} p_m X^m \in \F_{64}[X]$ of degree $\le d - 2$. By linearity,
+\[
+  0 \;=\; \sum_{m=0}^{d-2} p_m \sum_{j=0}^{63} c_j \alpha_j^m \;=\; \sum_{j \in \supp(c)} c_j P(\alpha_j) \;=\; c_{j_0} \prod_{j \in \supp(c) \setminus \{j_0\}} (\alpha_{j_0} + \alpha_j).
+\]
+Since the evaluation points $\alpha_j$ are pairwise distinct and $\F_{64}$ has no zero divisors, $c_{j_0} = 0$, a contradiction. Thus $\wt(v) = \wt(c) \ge d$.
+\end{proof}
+
+We verify explicitly (and kernel-certify in \texttt{QECCProof.CodeQ4\_BE64\_Parents}) that all $d - 1$ consecutive Vandermonde rows lie in the $\F_2$-rowspace of every length-64 Bierbrauer--Edel parent for $d = 5,\dots,11$.
+
+\subsection{Purity Verification and Trust Boundaries of the Remaining Six Parents}
+\label{sec:remaining_parents}
+Reproducible in \texttt{scripts/verify\_non\_be64\_parents\_purity.py}, the six non-BE64 quaternary parents fall cleanly into two verification tiers:
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{Unconditional Self-Contained Proofs of $d_{\text{pure}}(S) \ge d$ ($4$ additional parents; $11/13$ total, $154/176$ unique codes):}
+    \begin{itemize}[leftmargin=*,nosep]
+      \item \emph{Bierbrauer--Edel Length-85 Codes ($\Qcode{85}{65}{7}_4$, $\Qcode{85}{61}{8}_4$, $\Qcode{85}{57}{9}_4$):} The same Lagrange--Vandermonde proof holds over $\F_{256} = \F_2[w]/(w^8 + w^4 + w^3 + w^2 + 1)$ with $\F_4 = \{0, 1, w^{85}, w^{170}\}$, primitive $85$th root $\zeta = w^3$, and $\beta_{85} = w^{68} \in \F_{16} \setminus \F_4$. All consecutive powers $m \in \{6,\dots,11\}$ ($d = 7$; note the $\F_{16}$-cyclotomic coset collapse $6 \cdot 16 \equiv 11 \pmod{85}$), $\{5,\dots,11\}$ ($d = 8$), and $\{4,\dots,11\}$ ($d = 9$) lie in the $\F_2$-rowspace, proving $d_{\text{pure}}(S) \ge 7, 8, 9$ from scratch.
+      \item \emph{Exhaustive Brute-Force Syndrome Injectivity ($d = 5, 6$):} Directly verifying injectivity on $\mathcal{W}_{\le 2}$ proves $d_{\text{pure}} \ge 5$ unconditionally on $\Qcode{91}{79}{5}_4$ ($922{,}741$ syndromes, $0$ collisions in $1.72\text{ s}$) and independently cross-checks $\Qcode{64}{53}{5}_4$ + all $24$ children, plus weight-$\le 5$ exclusion ($140{,}616{,}000$ weight-3 syndromes in $1.99\text{ s}$) on $\Qcode{64}{50}{6}_4$.
+    \end{itemize}
+  \item \textbf{Conditional Purity Proofs ($2$ EGLOO~\cite{EGLOO2025} parents: $d(S) \ge 8, 10$ imported from~\cite{EGLOO2025}/\texttt{codetables.de}, $d^\perp \ge d$ proved unconditionally here):}
+    \begin{itemize}[leftmargin=*,nosep]
+      \item \emph{$\Qcode{97}{73}{8}_4$ ($11$ unique novel codes):} As an $\F_{16}$-linear cyclic $[97, 12]_{16}$ stabilizer code, $g(x) \mid x^{97} - 1$ has $85$ roots and $12$ non-roots in $\Z_{97}$, forcing at least $\lceil 85/12 \rceil = 8$ consecutive roots by the pigeonhole principle ($d^\perp \ge 9 > 8$; direct root inspection yields a step-10 BCH run of length $39$, proving $d^\perp \ge 40 \gg 8$).
+      \item \emph{$\Qcode{51}{25}{10}_4$ ($2$ unique novel codes):} Constacyclic $[51, 13]_{16}$ (constant $w^6$), with all $38$ roots of $g(x)$ lying in $\F_{256}$. With $\zeta_{51} = w^5$, unit stride $b = 1$ yields run length $9$ ($d^\perp \ge 10$), whereas the coprime stride $b = 5$ ($\gcd(5, 51) = 1$) exhibits a consecutive run of length $14$, proving $d^\perp \ge 15 > 10$ unconditionally.
+    \end{itemize}
+\end{itemize}
+
+% ==============================================================================
+\section{Standalone, Mathlib-Free Lean~4 Kernel Verification (\texttt{QECCProof})}
+\label{sec:lean}
+
+To achieve zero-trust mathematical certainty without Mathlib, external SAT/SMT oracles, or compiler reflection (\texttt{native\_decide} / \texttt{Lean.ofReduceBool}), we implemented the quaternary verification engine \texttt{QECCProof} in Lean~4.37.1~\cite{Lean4} ($1{,}981$ lines of general core theory across $4$ modules, containing $129$ core theorems). Every theorem reduces directly inside the Lean~4 kernel, passes external standalone kernel replay (\texttt{leanchecker QECCProof}, exit~$0$), and is audited via \texttt{\#print axioms} to depend exclusively on standard axioms \texttt{[propext, Classical.choice, Quot.sound]} (or a subset thereof).
+
+\subsection{Architecture of the Quaternary Algebraic Verification Engine}
+\begin{itemize}[leftmargin=*,nosep]
+  \item \textbf{\texttt{StabilizerQ4.lean} ($683$ lines, $43$ theorems):} Formalizes $\F_4$ arithmetic, Pauli weight, trace-symplectic commutativity~\eqref{eq:trace_symp}, full-rank right-inverse certificates (\texttt{fullRank\_of\_cert}), and the complete \emph{Conformal-Symplectic Pure Puncturing Theorem} (\texttt{Q4StabCode.conformal\_puncture\_pure\_distance}, Theorem~\ref{thm:conformal_puncture}) for arbitrary $N, m, r, d$.
+  \item \textbf{\texttt{GF64Lagrange.lean} ($807$ lines, $60$ theorems):} Formalizes $\F_{64} = \F_2[w]/(w^6+w+1)$ using $O(6^3)$ basis-bilinearity proofs of commutativity/associativity and a $64$-entry inverse check (avoiding $64^3$ kernel blowup), the trace-bridge identity~\eqref{eq:trace_bridge}, and the complete Lagrange vanishing-polynomial proof of Theorem~\ref{thm:lagrange} (\texttt{Q4StabCode.pure\_distance\_of\_gf64\_vandermonde}).
+  \item \textbf{\texttt{FastCheckQ4.lean} ($357$ lines, $19$ theorems) \& \texttt{FastVandermonde.lean} ($134$ lines, $7$ theorems):} Introduce $O(\log n)$ tree-XOR parity \texttt{parityPow2} formally proved equivalent to \texttt{foldXorFin}, 64-bit GMP bit-sliced check representations yielding a $\sim 100\times$ kernel speedup for commutativity (\texttt{commuting\_of\_fastCommCheck}) and exact $\F_2$-rank (\texttt{fullRank\_of\_fastRankCheck}), and a precomputed $10 \times 6$ bit-sliced Vandermonde target table reducing length-64 parent purity verification across $d = 5,\dots,11$ to $24(d-1)$ natural-number equalities (\texttt{pure\_distance\_of\_instantVandermondeCheck}, Figure~\ref{fig:lean_q4}A).
+\end{itemize}
+
+\subsection{Unconditional Kernel Certification of 92 Quaternary Stabilizer Codes}
+Chaining Theorem~\ref{thm:lagrange} with Theorem~\ref{thm:conformal_puncture}, the Lean~4 kernel unconditionally certifies \textbf{all 7 Bierbrauer--Edel length-64 parents} ($d = 5,\dots,11$ in \texttt{CodeQ4\_BE64\_Parents}: $21$ theorems) and \textbf{all 85 pure quaternary codes punctured from them} ($340$ theorems across three modules: $84/85$ strictly new over all audited December~2026 sources, including all $16$ exact-optimal $d = 5$ codes with $d_{\text{pure}} \ge 5$ proved internally and $d_{\max} \le 5$ from external LP bounds, plus $\Qcode{48}{19}{11}_4$ and $\Qcode{48}{22}{10}_4$ with zero open hypotheses). Every concrete matrix in Lean~4 matches its corresponding JSON and Grassl/Magma certificate bit-for-bit. Table~\ref{tab:lean} and Figure~\ref{fig:lean_q4}B summarize all $8$ quaternary Lean~4 modules ($4{,}129$ lines, $490$ theorems total).
+
+\begin{table}[t]
+\centering
+\caption{Complete Lean~4.37.1 kernel audit of the quaternary \texttt{QECCProof} engine ($1{,}981$ lines of zero-Mathlib core theory; \textbf{361 code theorems across 92 formalized quaternary stabilizer codes}; $490$ theorems total across $4{,}129$ lines; zero \texttt{sorry}, zero \texttt{native\_decide}; clean parallel build \textbf{2 min 42 s}; externally replayed via \texttt{leanchecker QECCProof} in \textbf{1 min 23 s}).}
+\label{tab:lean}
+\scriptsize
+\setlength{\tabcolsep}{3.6pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lrrrrl@{}}
+\toprule
+\textbf{Lean Module} & \textbf{Lines} & \textbf{Codes} & \textbf{Theorems} & \textbf{Module Time} & \textbf{Kernel-Verified Properties} \\
+\midrule
+\texttt{StabilizerQ4} & $683$ & --- & $43$ & $0.9\text{ s}$ & $\F_4$ symplectic formalism, rank cert., Theorem~\ref{thm:conformal_puncture} \\
+\texttt{GF64Lagrange} & $807$ & --- & $60$ & $2.4\text{ s}$ & $\F_{64}$ field, trace bridge~\eqref{eq:trace_bridge}, Theorem~\ref{thm:lagrange} \\
+\texttt{FastCheckQ4} & $357$ & --- & $19$ & $0.6\text{ s}$ & Tree-XOR parity, 64-bit GMP bit-sliced checkers \\
+\texttt{FastVandermonde} & $134$ & --- & $7$ & $15\text{ s}$ & Precomputed $10 \times 6$ bit-sliced Vandermonde targets \\
+\midrule
+\texttt{CodeQ4\_BE64\_Parents} & $206$ & $7$ & $21$ & $16\text{ s}$ & Comm., full rank, \textbf{pure $d \ge 5,\dots,11$} ($\F_{64}$ Lagrange) \\
+\texttt{CodeQ4\_Records\_D5} & $552$ & $24$ & $96$ & $64\text{ s}$ & \textbf{16 exact opt.\ ($d \ge 5$; LP $\le 5$)} + 8 novel; pure \\
+\texttt{CodeQ4\_Records\_D6\_D7} & $904$ & $40$ & $160$ & $123\text{ s}$ & $13$ ($d=6$) + $27$ ($d=7$), all $40/40$ novel (T3); pure \\
+\texttt{CodeQ4\_Records\_D8\_D11} & $486$ & $21$ & $84$ & $110\text{ s}$ & $20/21$ novel (T3), incl.\ \textbf{$\Qcode{48}{19}{11}_4$, $\Qcode{48}{22}{10}_4$} \\
+\midrule
+\textbf{Total (Quaternary Engine)} & \textbf{4,129} & \textbf{92} & \textbf{490} & \textbf{2m 42s} & \textbf{361 code thms + 129 core thms; \texttt{leanchecker} 1m 23s} \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/fig2_lean4_quaternary_verification}
+\caption{\textbf{Pure-kernel Lean~4.37.1 verification performance across 92 quaternary stabilizer codes.} \textbf{(A)} Proof compression of the $\F_{64}$ Extended Lagrange--Vandermonde certificate ($24(d-1)$ bit-sliced checks) relative to meet-in-the-middle syndrome enumeration over $\mathcal{W}_{\le \lceil (d-1)/2 \rceil}$ on length-64 parents, reaching $2.4 \times 10^{10}\times$ at $d = 11$. \textbf{(B)} Concurrent module kernel times and theorem counts across all $92$ formalized quaternary codes ($361$ code theorems; zero Mathlib, zero \texttt{sorry}, zero \texttt{native\_decide}; standalone \texttt{leanchecker} replay exit~$0$).}
+\label{fig:lean_q4}
+\end{figure}
+
+% ==============================================================================
+\section{Related Work, Practical Scope, and Artifact Availability}
+\label{sec:related}
+
+\subsection{Positioning Within 2026 Formal QECC Verification and Non-Binary Discovery}
+Three complementary Lean~4 QECC verification frameworks appeared in 2026: \texttt{Lean-QEC}~\cite{Ehatamm2026} (Mathlib4 + verified SAT-oracle reductions scaling binary CSS qLDPC codes up to $144$ qubits), An \& Yang~\cite{AnYang2026} (provable-size certificates across $39$ structured families up to $n = 2{,}304$), and \texttt{CertBounds}~\cite{Sanchez2026} (84,842-cell multi-alphabet LP upper-bound and witness registry). Our quaternary \texttt{QECCProof} engine occupies a distinct zero-trust niche: \emph{zero Mathlib, zero SAT/SMT oracle, zero \texttt{native\_decide}}, handling non-CSS, non-$\F_{16}$-linear quaternary stabilizer codes and scaling pure-kernel distance verification to $d = 11$ via algebraic Lagrange--Vandermonde and conformal-puncture theorems.
+
+On the discovery side, alongside concurrent December~2026 non-binary advances~\cite{LiLingQiuSun2026,GitHub2026Collections}, explicitly computing Ketkar et~al.'s $\F_4$-multiplier puncture space $P_s(S)$ on Bierbrauer--Edel and EGLOO twisted parents resolves \textbf{304 open quaternary cells} ($140$ direct pure codes, $134$ propagation-irreducible, including all $16$ exact-optimal $\Qcode{47,\dots,62}{36,\dots,51}{5}_4$ codes and all-source $+2$ jumps $\Qcode{48}{19}{11}_4$, $\Qcode{48}{22}{10}_4$) across all eight audited sources ($385$ cells relative to live \texttt{codetables.de} + \texttt{CertBounds}). Candidly, these high-rate finite-length codes have high stabilizer weights (so they are not low-density parity-check codes for near-term noisy hardware); their contribution is foundational---closing $16$ exact-optimal quaternary parameters, advancing finite-length coding bounds, and demonstrating scalable zero-dependency formal verification in Lean~4.
+
+\subsection{Registry Submission and Artifact Availability}
+All code, formal proofs, check matrices, and reproducibility scripts are publicly available under the MIT license at \url{https://github.com/treeboom/quaternary-qecc-lean4}. The repository includes complete Grassl \texttt{[Hx | Hz]} stabilizer matrix bundles for all $176$ direct pure $q=4$ codes (\texttt{results/certificates/all\_176\_q4\_grassl\_matrices.txt}), dedicated bundles for the $16$ exact-optimal and flagship $+2$-jump codes, a self-contained executable Magma verification script (\texttt{results/certificates/verify\_all\_176\_q4\_records.m}), the machine-readable three-tier audited CSV index (\texttt{results/certificates/all\_176\_q4\_direct\_codes\_audited.csv}), Git-tracked $5{,}150$-cell \texttt{codetables.de} / \texttt{CertBounds} CSV snapshots (\texttt{data/}), standalone Python verifiers (\texttt{scripts/audit\_2026\_prior\_art.py}, \texttt{scripts/verify\_non\_be64\_parents\_purity.py}), and the standalone Lean~4.37.1 library \texttt{QECCProof} (\texttt{cd lean \&\& lake build \&\& lake env leanchecker QECCProof}). Natural extensions include formalizing the $\F_{256}$ Lagrange--Vandermonde module for the three length-85 Bierbrauer--Edel parents ($41$ additional novel direct $q=4$ codes) and extending explicit $P_s(S)$ computation to algebraic-geometry and higher-$q$ quasi-twisted parents.
+
+\section*{Acknowledgments and AI-Assistance Disclosure}
+The computational puncture search, Lean~4 formalization (\texttt{QECCProof}), automated three-tier prior-art audit scripts, and manuscript preparation were developed with extensive assistance from \textbf{Antigravity} (Google DeepMind). In accordance with arXiv authorship policy, the human author takes full responsibility for all claims and content. Every mathematical theorem and concrete stabilizer code reported here is independently machine-verified without reliance on AI outputs: all $92$ length-64 Bierbrauer--Edel parents and children are checked directly by the standalone Lean~4.37.1 kernel (\texttt{leanchecker QECCProof}, zero \texttt{sorry}, zero \texttt{native\_decide}), and all $176$ check matrices are accompanied by self-contained Magma and Python verification scripts.
+
+\begin{thebibliography}{14}
+
+\bibitem{Calderbank1998}
+A.~R. Calderbank, E.~M. Rains, P.~W. Shor, and N.~J.~A. Sloane,
+``Quantum error correction via codes over $GF(4)$,''
+\emph{IEEE Trans.\ Inf.\ Theory}, vol.~44, no.~4, pp.~1369--1387, 1998.
+
+\bibitem{Gottesman1997}
+D.~Gottesman,
+\emph{Stabilizer Codes and Quantum Error Correction},
+Ph.D.\ thesis, Caltech, 1997 (\texttt{arXiv:quant-ph/9705052}).
+
+\bibitem{Rains1999nonbin}
+E.~M. Rains,
+``Nonbinary quantum codes,''
+\emph{IEEE Trans.\ Inf.\ Theory}, vol.~45, no.~6, pp.~1827--1832, 1999.
+
+\bibitem{Ketkar2006}
+A.~Ketkar, A.~Klappenecker, S.~Kumar, and P.~K. Sarvepalli,
+``Nonbinary stabilizer codes over finite fields,''
+\emph{IEEE Trans.\ Inf.\ Theory}, vol.~52, no.~11, pp.~4892--4914, 2006.
+
+\bibitem{BierbrauerEdel2000}
+J.~Bierbrauer and Y.~Edel,
+``Quantum twisted codes,''
+\emph{J.\ Combin.\ Des.}, vol.~8, no.~3, pp.~174--188, 2000.
+
+\bibitem{EGLOO2025}
+M.~F. Ezerman, M.~Grassl, S.~Ling, F.~\"Ozbudak, and B.~\"Ozkaya,
+``Characterization of nearly self-orthogonal quasi-twisted codes and related quantum codes,''
+\texttt{arXiv:2405.15057} (2024); \emph{IEEE Trans.\ Inf.\ Theory}, 2025.
+
+\bibitem{Grassl2007tables}
+M.~Grassl,
+``Bounds on the minimum distance of linear codes and quantum codes,''
+\url{http://www.codetables.de}, 2007 (accessed December~25, 2026).
+
+\bibitem{Grassl2007magma}
+M.~Grassl,
+``Searching for linear codes with large minimum distance,''
+in \emph{Discovering Mathematics with Magma}, Springer, pp.~287--313, 2007.
+
+\bibitem{Sanchez2026}
+B.~Sanchez,
+``CertBounds: Machine-checked distance bounds and evidence for additive quantum stabilizer codes,''
+\url{https://github.com/Brsanch/certbounds}, 2026 (accessed December~25, 2026).
+
+\bibitem{Ehatamm2026}
+M.~Ehatamm, Y.~Lee, X.~Wu, and R.~Tao,
+``End-to-End Formalization of Quantum Error Correction'' (\texttt{Lean-QEC}),
+\texttt{arXiv:2605.16523}, May 2026.
+
+\bibitem{AnYang2026}
+S.~An and F.~Yang,
+``Quantum error-correcting code parameters, checkable by a certificate of provable size,''
+\texttt{arXiv:2610.03214}, October 2026.
+
+\bibitem{LiLingQiuSun2026}
+Y.~Li, S.~Ling, R.~Qiu, and Z.~Sun,
+``Improved Quantum Stabilizer Codes From Bivariate Polynomials and Trace Maps,''
+\texttt{arXiv:2612.33468}, December~20, 2026.
+
+\bibitem{GitHub2026Collections}
+Public December~2026 quaternary QECC collections audited via \texttt{scripts/audit\_2026\_prior\_art.py}:
+\texttt{verifyhash/coding-theory-records},
+\texttt{verifyhash/boolean-circuits} (v1.4.0, Dec.~13, 2026; Zenodo DOI: \href{https://doi.org/10.5281/zenodo.25159331}{10.5281/zenodo.25159331}),
+\texttt{ramuza0113-sketch/qecc-codetables-2026},
+\texttt{nondoli11/quaternary-code-records}, and
+\texttt{omar7550/stabilizer-codetables-records} (accessed December~25, 2026).
+
+\bibitem{Lean4}
+L.~de~Moura and S.~Ullrich,
+``The Lean 4 theorem prover and programming language,''
+in \emph{Proc.\ CADE-28}, Springer LNCS 12699, pp.~625--635, 2021.
+
+\end{thebibliography}
+
+\end{document}

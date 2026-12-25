@@ -1,0 +1,22 @@
+{
+  "upload_type": "software",
+  "title": "Explicit Quaternary Stabilizer Codes via F_4-Multiplier Puncturing and Mathlib-Free Lean 4 Kernel Verification",
+  "description": "Standalone Lean 4.37.1 formal verification library (QECCProof: 92 formalized quaternary stabilizer codes, 490 theorems across 4,129 lines; zero Mathlib, zero SAT/SMT oracles, zero sorry, zero native_decide; externally replayed via leanchecker), complete Grassl [Hx | Hz] stabilizer check matrices for 176 direct pure quaternary (q = 4) codes (140 novel / 134 propagation-irreducible across all eight audited December 2026 sources, resolving 304 open q = 4 cells including all 16 exact-optimal [[47..62, 36..51, 5]]_4 codes and +2 distance jumps [[48, 19, 11]]_4 and [[48, 22, 10]]_4), an executable Magma verification script, Git-tracked codetables.de/CertBounds CSV snapshots, and the accompanying manuscript (paper/main.pdf, paper/main.tex).",
+  "creators": [
+    {
+      "name": "Huibregtse, W. P."
+    }
+  ],
+  "license": "MIT",
+  "access_right": "open",
+  "keywords": [
+    "quantum error-correcting codes",
+    "quaternary stabilizer codes",
+    "conformal-symplectic puncturing",
+    "Lagrange-Vandermonde purity",
+    "formal verification",
+    "Lean 4",
+    "coding theory"
+  ],
+  "notes": "Developed with extensive computational, formalization, and drafting assistance from Antigravity (Google DeepMind). All 92 formalized quaternary codes are independently checked by the standalone Lean 4.37.1 kernel (leanchecker QECCProof), and all 176 check matrices include self-contained Magma and Python verification scripts."
+}

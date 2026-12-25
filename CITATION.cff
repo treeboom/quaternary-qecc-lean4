@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use these quaternary stabilizer codes, check matrices, or the QECCProof Lean 4 verification engine, please cite this work as below."
+type: software
+title: "Explicit Quaternary Stabilizer Codes via F_4-Multiplier Puncturing and Mathlib-Free Lean 4 Kernel Verification"
+authors:
+  - family-names: "Huibregtse"
+    given-names: "W. P."
+date-released: "2026-12-25"
+license: MIT
+repository-code: "https://github.com/treeboom/quaternary-qecc-lean4"
+keywords:
+  - quantum error-correcting codes
+  - quaternary stabilizer codes
+  - conformal-symplectic puncturing
+  - formal verification
+  - Lean 4
+abstract: >-
+  Standalone, Mathlib-free Lean 4.37.1 verification engine (QECCProof; 92
+  formalized quaternary stabilizer codes, 490 theorems, leanchecker verified)
+  and explicit Grassl [Hx | Hz] check matrices for 176 direct pure quaternary
+  (q = 4) stabilizer codes resolving 304 open quaternary cells across eight
+  audited sources (385 relative to live codetables.de and CertBounds),
+  including all 16 exact-optimal [[n, n-11, 5]]_4 codes (47 <= n <= 62) and
+  the +2 distance jumps [[48, 19, 11]]_4 and [[48, 22, 10]]_4.

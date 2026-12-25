@@ -1,0 +1,10 @@
+name = "QECCProof"
+version = "0.1.0"
+defaultTargets = ["qeccproof"]
+
+[[lean_lib]]
+name = "QECCProof"
+
+[[lean_exe]]
+name = "qeccproof"
+root = "Main"
