@@ -2,9 +2,9 @@
   QECCProof/PropagationQ4.lean
   Standalone (Mathlib-free) formalization of the three standard quaternary (q = 4)
   quantum stabilizer code propagation theorems:
-    1. Subcode (`[[n, k, d]]_4 -> [[n, k - 1, d]]_4` for `1 <= k <= n`,
-       preserving both pure and general minimum distance).
-    2. Lengthening (`[[n, k, d]]_4 -> [[n + 1, k, d]]_4` for `k <= n`).
+    1. Subcode (`[[n, k, d]]_4 -> [[n, k - 1, d]]_4`: pure for `1 <= k <= n`;
+       general for `2 <= k <= n` so the target retains `k - 1 >= 1`).
+    2. Lengthening (`[[n, k, d]]_4 -> [[n + 1, k, d]]_4` for `1 <= k <= n`).
     3. Pure shortening (`[[n, k, d]]_4 (pure) -> [[n - 1, k + 1, d - 1]]_4 (pure)`
        for `2 <= n`, `k + 2 <= n`, `2 <= d`).
 
@@ -18,12 +18,17 @@ namespace QECCProof.Q4
 /-! ### 1. Existence Predicates and Basic Q4Vec Algebra -/
 
 /-- Existence of a commuting, full-rank pure `[[n, k, >= d]]_4` stabilizer code
-    (`r = 2*(n - k)` binary stabilizer generators). -/
+    (`r = 2*(n - k)` binary stabilizer generators; domain precondition `k <= n`). -/
 def ExistsPureQ4Code (n k d : Nat) : Prop :=
   ∃ S : Q4StabCode n (2 * (n - k)), S.commuting ∧ S.fullRank ∧ S.isPureDistanceGe d
 
 /-- Existence of a commuting, full-rank (possibly degenerate) `[[n, k, >= d]]_4`
-    stabilizer code (`r = 2*(n - k)` binary stabilizer generators). -/
+    stabilizer code (`r = 2*(n - k)` binary stabilizer generators; domain `1 <= k <= n`).
+    Note: for `k = 0` (self-dual `S = S^perp`), `isDistanceGe d` is vacuous because
+    `S^perp \ S` is empty (use `ExistsPureQ4Code n 0 d` at `k = 0`), and `k > n`
+    truncates `n - k = 0` in `Nat`. All propagation rules (`q4_subcode`, `q4_lengthening`,
+    `q4_pure_shortening`) guard `k <= n` (and `k >= 2` / `k >= 1`), and all 385
+    certified table bounds satisfy `10 <= k < n <= 95`. -/
 def ExistsQ4Code (n k d : Nat) : Prop :=
   ∃ S : Q4StabCode n (2 * (n - k)), S.commuting ∧ S.fullRank ∧ S.isDistanceGe d
 
@@ -556,8 +561,9 @@ theorem q4_subcode_pure {n k d : Nat} (hk1 : 1 ≤ k) (hkn : k ≤ n)
   rcases subcode_step S1 hc1 hf1 hr2 with ⟨S2, hc2, hf2, hcent2, _⟩
   exact exists_pure_castR (by omega) S2 hc2 hf2 (fun v hnz hcent => hpure v hnz (hcent1 v (hcent2 v hcent)))
 
-/-- SUBCODE PROPAGATION (GENERAL): `[[n, k, d]]_4 -> [[n, k - 1, d]]_4` for `1 <= k <= n`. -/
-theorem q4_subcode {n k d : Nat} (hk1 : 1 ≤ k) (hkn : k ≤ n)
+/-- SUBCODE PROPAGATION (GENERAL): `[[n, k, d]]_4 -> [[n, k - 1, d]]_4` for `2 <= k <= n`
+    (retaining `k - 1 >= 1` so `ExistsQ4Code` never degenerates to vacuous `k = 0`). -/
+theorem q4_subcode {n k d : Nat} (hk2 : 2 ≤ k) (hkn : k ≤ n)
     (h : ExistsQ4Code n k d) : ExistsQ4Code n (k - 1) d := by
   rcases h with ⟨S, hcomm, hfull, hdist⟩
   have hr1 : 2 * (n - k) < 2 * n := by omega
@@ -567,7 +573,7 @@ theorem q4_subcode {n k d : Nat} (hk1 : 1 ≤ k) (hkn : k ≤ n)
   exact exists_dist_castR (by omega) S2 hc2 hf2
     (fun v hcent hnotin => hdist v (hcent1 v (hcent2 v hcent)) (fun hin => hnotin (hrow2 v (hrow1 v hin))))
 
-/-! ### 3. Lengthening Propagation: `[[n, k, d]]_4 -> [[n + 1, k, d]]_4` (`k <= n`) -/
+/-! ### 3. Lengthening Propagation: `[[n, k, d]]_4 -> [[n + 1, k, d]]_4` (`1 <= k <= n`) -/
 
 /-- Prepend a single ancilla ququart stabilized by `(0, 1)` and `(0, a)` at coordinate 0. -/
 def Q4StabCode.lengthen {n r : Nat} (S : Q4StabCode n r) : Q4StabCode (n + 1) (r + 2) :=
@@ -834,9 +840,10 @@ theorem Q4StabCode.lengthen_isDistanceGe {n r d : Nat} (S : Q4StabCode n r)
   rw [hv_eq, q4Weight_cons]
   omega
 
-/-- LENGTHENING PROPAGATION: `[[n, k, d]]_4 -> [[n + 1, k, d]]_4` for `k <= n`. -/
-theorem q4_lengthening {n k d : Nat} (hkn : k ≤ n) (h : ExistsQ4Code n k d) :
+/-- LENGTHENING PROPAGATION: `[[n, k, d]]_4 -> [[n + 1, k, d]]_4` for `1 <= k <= n`. -/
+theorem q4_lengthening {n k d : Nat} (hk1 : 1 ≤ k) (hkn : k ≤ n) (h : ExistsQ4Code n k d) :
     ExistsQ4Code (n + 1) k d := by
+  have _ := hk1
   rcases h with ⟨S, hcomm, hfull, hdist⟩
   exact exists_dist_castR (by omega) S.lengthen
     (S.lengthen_commuting hcomm) (S.lengthen_fullRank hfull) (S.lengthen_isDistanceGe hdist)

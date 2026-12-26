@@ -18,12 +18,13 @@ keywords:
   - Lean 4
 abstract: >-
   Standalone, Mathlib-free Lean 4.37.1 verification engine (QECCProof; 22
-  modules, 14,217 lines, 2,049 total / 1,656 public theorems, leanchecker
+  modules, 14,224 lines, 2,049 total / 1,656 public theorems, leanchecker
   verified) formalizing all 189 quaternary stabilizer codes (all 13 parents
   and all 176 direct pure q = 4 punctured codes: 163/176 unconditional,
   13/176 reduced solely to 2 EGLOO parent distance hypotheses with parent
-  dual distances d_min(S) >= 40 and >= 15 proved unconditionally), all 16
-  exact-optimal [[47..62, 36..51, 5]]_4 closures via an internal MacWilliams
-  identity and Delsarte LP engine (zero external LP trust), and all 385
-  Tier-1 live / 304 Tier-3 novel propagated quaternary table bounds
+  dual distances d_min(S) >= 40 and >= 15 proved unconditionally and both
+  parent distances independently verified directly on the Lean 4 matrices),
+  all 16 exact-optimal [[47..62, 36..51, 5]]_4 closures via an internal
+  MacWilliams identity and Delsarte LP engine (zero external LP trust), and
+  all 385 Tier-1 live / 304 Tier-3 novel propagated quaternary table bounds
   (355/385 Tier-1 and 276/304 Tier-3 unconditional).

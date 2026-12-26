@@ -1,10 +1,10 @@
 # Explicit Quaternary Stabilizer Codes via $\mathbb{F}_4$-Multiplier Puncturing and Mathlib-Free Lean 4 Kernel Verification
 
-**Author:** W. P. Huibregtse *(developed with extensive assistance from **Antigravity**, Google DeepMind — see Acknowledgments in the paper)*  
+**Author:** W. P. Huibregtse *(developed with extensive assistance from **Antigravity**, Google DeepMind, powered by Gemini — see Acknowledgments in the paper)*  
 **License:** MIT (`LICENSE`)  
 **Manuscript:** [`paper/main.pdf`](paper/main.pdf) · [`paper/main.tex`](paper/main.tex)
 
-This repository contains the complete, self-contained **Lean 4.37.1** formal verification engine (`QECCProof` — **22 modules**, **14,217 lines**, **1,656 public / 2,049 total theorems**; zero Mathlib, zero SAT/SMT/LP oracles, zero `sorry`, zero `native_decide`, externally replayed via `leanchecker`), explicit **Grassl `[Hx | Hz]` check-matrix bundles**, an executable **Magma** verification script, and reproducible **three-tier prior-art audit** scripts with Git-tracked table snapshots for **176 direct pure quaternary ($q = 4$) stabilizer codes** and **385 propagated table bounds**.
+This repository contains the complete, self-contained **Lean 4.37.1** formal verification engine (`QECCProof` — **22 modules**, **14,224 lines**, **1,656 public / 2,049 total theorems**; zero Mathlib, zero SAT/SMT/LP oracles, zero `sorry`, zero `native_decide`, externally replayed via `leanchecker`), explicit **Grassl `[Hx | Hz]` check-matrix bundles**, an executable **Magma** verification script, exact **Numba/Python distance verifiers** directly checking the two remaining EGLOO parent matrices (`6.7 s` and `130 s`), and reproducible **three-tier prior-art audit** scripts with Git-tracked table snapshots for **176 direct pure quaternary ($q = 4$) stabilizer codes** and **385 propagated table bounds**.
 
 ---
 
@@ -21,10 +21,10 @@ This repository contains the complete, self-contained **Lean 4.37.1** formal ver
 ### Key Highlights
 - **16 Exact-Optimal Pure $d=5$ Codes — 100% Internal Lean 4 Optimality (Zero External LP Trust):** `[[n, n-11, 5]]_4` for every $n \in \{47, 48, \dots, 62\}$ — raising `codetables.de`, `CertBounds`, and all eight audited sources from `4–5` to **exact optimal `5`**. Both the pure lower bound $d_{\text{pure}} \ge 5$ (`CodeQ4_Records_D5`) and the impossibility of any pure or degenerate `[[n, n-11, >= 6]]_4` stabilizer code (`MacWilliamsLP` + `ExactOptimalD5Bounds`, via the formalized quaternary MacWilliams identity and exact integer Delsarte LP dual certificates) are proved purely inside the Lean 4 kernel.
 - **2 All-Source $+2$ Distance Jumps (Unconditionally Certified in Lean 4):** `[[48, 19, 11]]_4` (`9–15 -> 11–15`) and `[[48, 22, 10]]_4` (`8–13 -> 10–13`), unconditionally proved pure in Lean 4 with zero open hypotheses.
-- **All 189 Quaternary Stabilizer Codes & All 385 Table Bounds Formalized in Pure Lean 4 (`22` modules, `14,217` lines, `1,656` public / `2,049` total theorems):**
+- **All 189 Quaternary Stabilizer Codes & All 385 Table Bounds Formalized in Pure Lean 4 (`22` modules, `14,224` lines, `1,656` public / `2,049` total theorems):**
   - **11 of 13 parents & 163 of 176 direct children (100% UNCONDITIONAL):** All 7 length-64 Bierbrauer–Edel parents + 85 children ($\mathbb{F}_{64}$ Extended Lagrange–Vandermonde), all 3 length-85 Bierbrauer–Edel parents + 49 children ($\mathbb{F}_{256}$ Shifted Lagrange–Vandermonde), and `[[91, 79, 5]]_4` + 29 children ($\mathbb{F}_{16}$ constacyclic shift invariance + 30 sorted projective-ray certificates in $\mathbb{P}^3(\mathbb{F}_{16})$).
-  - **2 EGLOO 2025 parents & 13 direct children (exact conditional boundary):** Unconditional kernel proofs of commutativity, full rank, and parent dual distances $d_{\min}(S) \ge 15 > 10$ on `[[51, 25, 10]]_4` ($\mathbb{F}_{256}$ Vandermonde with coprime stride $b=5$) and $d_{\min}(S) \ge 40 \gg 8$ on `[[97, 73, 8]]_4` (symbolic commutative ring $R_{12} = \mathbb{F}_{16}[t]/(Q(t))$ + 96 explicit unit inverses + 39-root check), formally reducing parent purity and all 13 children's pure distance solely to the two published parent distance hypotheses (`egloo_97_73_8.isDistanceGe 8`, `egloo_51_25_10.isDistanceGe 10`).
-  - **All 385 Tier-1 live cells & all 304 Tier-3 novel table cells (`PropagationQ4` + `PropagatedTableBounds`):** Derived directly from the 176 formalized codes via kernel-proved subcode, lengthening, and pure-shortening theorems (**355/385 Tier-1** and **276/304 Tier-3** 100% unconditional; **30/385 Tier-1** and **28/304 Tier-3** reduced solely to the two EGLOO parent distance hypotheses).
+  - **2 EGLOO 2025 parents & 13 direct children (unconditional dual distance in Lean 4 + exact direct matrix verification):** Unconditional kernel proofs of commutativity, full rank, and parent dual distances $d_{\min}(S) \ge 15 > 10$ on `[[51, 25, 10]]_4` ($\mathbb{F}_{256}$ Vandermonde with coprime stride $b=5$) and $d_{\min}(S) \ge 40 \gg 8$ on `[[97, 73, 8]]_4` (symbolic commutative ring $R_{12} = \mathbb{F}_{16}[t]/(Q(t))$ + 96 explicit unit inverses + 39-root check), formally reducing parent purity and all 13 children's pure distance solely to `egloo_97_73_8.isDistanceGe 8` and `egloo_51_25_10.isDistanceGe 10`. Both remaining hypotheses are independently and exhaustively verified directly on the Lean 4 bit-sliced matrices via `scripts/verify_egloo_parents_distance.py` (Balanced Circular Split MITM: **6.7 s** for `[[97, 73, 8]]_4`, **130 s** and `< 1 GB` RAM for `[[51, 25, 10]]_4`).
+  - **All 385 Tier-1 live cells & all 304 Tier-3 novel table cells (`PropagationQ4` + `PropagatedTableBounds`):** Derived directly from the 176 formalized codes via kernel-proved subcode ($k \ge 2$ general / $k \ge 1$ pure), lengthening ($k \ge 1$), and pure-shortening theorems (**355/385 Tier-1** and **276/304 Tier-3** 100% unconditional; **30/385 Tier-1** and **28/304 Tier-3** reduced solely to the two externally verified EGLOO parent distance bounds).
 
 ---
 
@@ -51,6 +51,7 @@ Verifies trace-symplectic commutativity $\operatorname{Tr}_{\mathbb{F}_4/\mathbb
 ### 3. Three-Tier Prior-Art Audit & Independent Python Verifiers
 ```bash
 python scripts/audit_2026_prior_art.py
+python scripts/verify_egloo_parents_distance.py
 python scripts/verify_non_be64_parents_purity.py
 python scripts/export_submission_certificates.py
 ```
@@ -73,7 +74,7 @@ python scripts/export_submission_certificates.py
 │       ├── GF256Lagrange.lean               # GF(256) field, trace bridge & shifted Vandermonde Theorem (837 lines, 62 thms)
 │       ├── FastCheckQ4Wide.lean             # 128-bit GMP bit-sliced checkers & GF(256) bridge (128 lines, 3 thms)
 │       ├── FastVandermonde256.lean          # Precomputed 8x8 bit-sliced GF(256) Vandermonde targets, n = 85 (131 lines, 7 thms)
-│       ├── PropagationQ4.lean               # Subcode, lengthening & pure-shortening propagation theorems (1,493 lines, 71 thms)
+│       ├── PropagationQ4.lean               # Subcode (k>=2), lengthening (k>=1) & pure shortening (1,500 lines, 71 thms)
 │       ├── CodeQ4_BE64_Parents.lean         # 7 length-64 Bierbrauer-Edel pure parents, d = 5..11 (206 lines, 21 thms)
 │       ├── CodeQ4_Records_D5.lean           # 24 pure d = 5 codes incl. 16 exact-optimal (552 lines, 96 thms)
 │       ├── CodeQ4_Records_D6_D7.lean        # 40 pure d = 6..7 codes, all 40/40 novel (904 lines, 160 thms)
@@ -110,6 +111,7 @@ python scripts/export_submission_certificates.py
 │   ├── gen_lean_propagated_bounds.py        # Generates PropagatedTableBounds.lean (385 Tier-1 / 304 Tier-3 DAG)
 │   ├── make_figures.py                      # Generates Figures 1 & 2 (PNG + SVG + PDF)
 │   ├── verify_be64_lagrange_theorem.py      # Standalone GF(64) Vandermonde verifier for length-64 parents
+│   ├── verify_egloo_parents_distance.py     # Exact Balanced Circular Split MITM verifier for EGLOO 97 & 51 Lean matrices
 │   ├── verify_non_be64_parents_purity.py    # Independent Python purity/BCH cross-verifier
 │   └── verify_q4_puncture_records.py        # Direct Python commutativity/rank/distance verifier
 └── paper/

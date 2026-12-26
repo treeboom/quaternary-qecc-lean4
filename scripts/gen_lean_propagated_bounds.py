@@ -101,11 +101,11 @@ def run_bfs(seeds: list[tuple[int, int, int, str]]):
         # 1. Pure shortening: (n,k,d,True) -> (n-1,k+1,d-1,True)
         if is_pure and n >= 2 and d >= 2 and k + 2 <= n:
             push(n - 1, k + 1, d - 1, True, "pure_shortening")
-        # 2. Subcode: (n,k,d,ip) -> (n,k-1,d,ip)
-        if k >= 1 and k <= n:
+        # 2. Subcode: (n,k,d,ip) -> (n,k-1,d,ip) (k >= 1 if pure, k >= 2 if general)
+        if (k >= 1 if is_pure else k >= 2) and k <= n:
             push(n, k - 1, d, is_pure, "subcode_pure" if is_pure else "subcode")
-        # 3. Lengthening: (n,k,d,any) -> (n+1,k,d,False)
-        if k <= n and n < 100:
+        # 3. Lengthening: (n,k,d,any) -> (n+1,k,d,False) (guarded by 1 <= k <= n)
+        if 1 <= k <= n and n < 100:
             if is_pure:
                 # Pass through of_pure implicitly in proof term!
                 push(n + 1, k, d, False, "lengthening_from_pure")
@@ -243,10 +243,10 @@ def main():
             body = f"q4_subcode (by decide) (by decide) ({pnm}{hyp_arg(tag)})"
         elif rule == "lengthening_from_pure":
             pnm = node_name(tag, arg)
-            body = f"q4_lengthening (by decide) (ExistsQ4Code.of_pure ({pnm}{hyp_arg(tag)}))"
+            body = f"q4_lengthening (by decide) (by decide) (ExistsQ4Code.of_pure ({pnm}{hyp_arg(tag)}))"
         elif rule == "lengthening":
             pnm = node_name(tag, arg)
-            body = f"q4_lengthening (by decide) ({pnm}{hyp_arg(tag)})"
+            body = f"q4_lengthening (by decide) (by decide) ({pnm}{hyp_arg(tag)})"
         else:
             raise ValueError(rule)
         lines.append(f"private theorem {nm} {hyp_sig(tag)}: {pred} := {body}")

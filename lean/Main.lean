@@ -4,7 +4,7 @@ def main : IO Unit := do
   IO.println "QECCProof — Quaternary (q = 4) Stabilizer Code Verification Engine"
   IO.println "Lean 4.37.1 | Zero Mathlib | Zero sorry | Zero native_decide | leanchecker Verified"
   IO.println ""
-  IO.println "Core Algebraic, LP & Propagation Theory (9 modules, 5,982 lines, 338 theorems):"
+  IO.println "Core Algebraic, LP & Propagation Theory (9 modules, 5,989 lines, 338 theorems):"
   IO.println "  * StabilizerQ4       : Trace-symplectic F_4 formalism & Conformal-Symplectic Pure Puncturing Theorem"
   IO.println "  * GF64Lagrange       : GF(64) Extended Lagrange-Vandermonde Pure-Distance Theorem"
   IO.println "  * FastCheckQ4        : Tree-XOR parity & 64-bit GMP bit-sliced commutativity/rank checkers"

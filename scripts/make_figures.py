@@ -201,7 +201,7 @@ def make_fig2_lean_q4():
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
     ax2.text(372.5, -0.90,
              "Zero Mathlib · Zero sorry · Zero native_decide · Standard axioms only\n"
-             "14,217 lines · Clean build 5m 55s · leanchecker 3m 01s (exit 0)",
+             "14,224 lines · Clean build 5m 55s · leanchecker 3m 01s (exit 0)",
              ha="center", va="center", fontsize=6.2, color="#1E293B",
              bbox=dict(boxstyle="round,pad=0.34", facecolor="#F8FAFC", edgecolor="#90A4AE", linewidth=0.7))
 
