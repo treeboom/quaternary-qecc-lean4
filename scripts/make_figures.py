@@ -69,15 +69,15 @@ def make_fig1_quaternary():
     ax1.scatter(shared_n, shared_k, s=16, facecolors="none", edgecolors="#78909C", linewidths=0.75, marker="o",
                 label=f"Shared w/ Dec '26 GitHub/arXiv ({len(shared_n)}; beats live CT/CB)", zorder=1)
     ax1.scatter(prop_nov_n, prop_nov_k, s=16, c="#90CAF9", edgecolors="#1565C0", linewidths=0.4, marker="s",
-                label=f"Novel Propagated Gain: {len(prop_nov_n)} cells", zorder=2)
+                label=f"Novel Propagated Gain (Lean 4 DAG): {len(prop_nov_n)} cells", zorder=2)
     ax1.scatter(dir_nov_n, dir_nov_k, s=22, c="#1E88E5", edgecolors="#0D47A1", linewidths=0.5, marker="o",
-                label=f"Novel Direct Conformal-Punctured: {len(dir_nov_n)} codes", zorder=3)
+                label=f"Novel Direct Punctured (Lean 4): {len(dir_nov_n)} codes", zorder=3)
     ax1.scatter(opt_n, opt_k, s=54, c="#FFB300", edgecolors="#BF360C", linewidths=0.8, marker="*",
-                label=f"Novel Exact Optimal d=5 (Lean 4): {len(opt_n)} codes", zorder=5)
+                label=f"Exact Optimal d=5 (Lean 4 + LP): {len(opt_n)} codes", zorder=5)
     ax1.scatter(jump2_n, jump2_k, s=46, c="#E53935", edgecolors="#7F0000", linewidths=0.8, marker="D",
                 label=f"All-Source +2 Jump (Lean 4): {len(jump2_n)} codes", zorder=6)
     ax1.scatter(pn, pk, s=34, c="#2E7D32", edgecolors="#1B5E20", linewidths=0.8, marker="^",
-                label="Proven-Pure Parent Codes (13)", zorder=4)
+                label="Formalized Parent Codes (13 in Lean 4)", zorder=4)
 
     ax1.annotate("16 Exact Optimal\n$[[47..62, 36..51, 5]]_4$", xy=(53, 42), xytext=(33, 52),
                  arrowprops=dict(arrowstyle="->", color="#BF360C", lw=1.0),
@@ -136,7 +136,7 @@ def make_fig1_quaternary():
 
 
 def make_fig2_lean_q4():
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.5, 3.85), gridspec_kw={"width_ratios": [1.18, 1.0], "wspace": 0.30})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.15), gridspec_kw={"width_ratios": [1.02, 1.08], "wspace": 0.48})
 
     ds = [5, 6, 7, 8, 9, 10, 11]
     mitm_ops = [sum(math.comb(64, w) * (15 ** w) for w in range(1, (d // 2) + 1)) for d in ds]
@@ -150,47 +150,62 @@ def make_fig2_lean_q4():
             label=r"$\mathbb{F}_{64}$ Lagrange Bit-Sliced Checks $24(d-1)$")
     ax1.set_yscale("log")
     ax1.set_ylim(20, 8e14)
+    ax1.set_xlim(-0.62, len(ds) - 0.38)
 
     for i, (mv, lv) in enumerate(zip(mitm_ops, lag_eqs)):
         ratio = mv / lv
         exp = int(math.floor(math.log10(ratio)))
         mant = ratio / (10 ** exp)
         lbl = f"{mant:.1f}×10$^{{{exp}}}$×" if exp >= 5 else f"{ratio/1e3:.1f}k×"
-        ax1.text(x[i], mv * 1.9, lbl, ha="center", va="bottom", fontsize=7.0, fontweight="bold", color="#BF360C")
+        ax1.text(x[i], mv * 1.9, lbl, ha="center", va="bottom", fontsize=6.7, fontweight="bold", color="#BF360C")
 
     ax1.set_xticks(x)
     ax1.set_xticklabels([f"$d={d}$" for d in ds], fontsize=8.0)
     ax1.set_ylabel("Verification Operations (log scale)")
-    ax1.set_title(r"A. Algebraic Compression on Length-64 Parents ($d=5,\dots,11$)", fontsize=9.6)
-    ax1.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.94, edgecolor="#CFD8DC", fontsize=7.1)
+    ax1.set_title(r"A. Algebraic Compression on Length-64 Parents ($d=5,\dots,11$)", fontsize=9.3)
+    ax1.legend(loc="upper left", frameon=True, facecolor="white", framealpha=0.94, edgecolor="#CFD8DC", fontsize=6.9)
     ax1.grid(axis="y", linestyle="--", alpha=0.35)
 
     mods = [
-        "BE64 Parents\n(7 codes, d=5..11)",
-        "Records D5\n(24 codes, 16 opt.)",
-        "Records D6–D7\n(40 codes, all novel)",
-        "Records D8–D11\n(21 codes, d≤11)",
+        "Core Engine (9 mods)\nMacW. LP, GF64/256, Prop.",
+        "BE64 Family (4 mods)\n7 parents + 85 children",
+        "16 Exact-Opt. LP (1 mod)\n$[[47..62, 36..51, 5]]_4$",
+        "BE85 Family (3 mods)\n3 parents + 49 children",
+        "Parent91 Family (2 mods)\n1 parent + 29 children",
+        "EGLOO Family (2 mods)\n2 parents + 13 children*",
+        "385 Table Bounds (1 mod)\nAll T1 & 304 T3 cells",
     ]
-    thms = [21, 96, 160, 84]
-    times_s = [16, 64, 123, 110]
-    cols = ["#2E7D32", "#FFB300", "#1E88E5", "#E53935"]
+    labels_txt = [
+        "338 thms (uncond.)",
+        "361 thms (92 codes, uncond.)",
+        "32 thms (16 LP opt., uncond.)",
+        "205 thms (52 codes, uncond.)",
+        "172 thms (30 codes, uncond.)",
+        r"163 thms (15 codes, $d^\perp$ uncond.)",
+        "385 pub / 778 tot (355 uncond.)",
+    ]
+    pub_counts = [338, 361, 32, 205, 172, 163, 385]
+    cols = ["#546E7A", "#2E7D32", "#FFB300", "#1E88E5", "#7B1FA2", "#00897B", "#E64A19"]
     y2 = np.arange(len(mods))[::-1]
 
-    ax2.barh(y2, times_s, height=0.55, color=cols, edgecolor="#263238", linewidth=0.7)
-    for yi, ts, nt in zip(y2, times_s, thms):
-        ax2.text(ts + 3, yi, f"{ts} s  ({nt} thms)", va="center", ha="left", fontsize=7.6, fontweight="bold", color="#263238")
+    ax2.barh(y2, pub_counts, height=0.58, color=cols, edgecolor="#263238", linewidth=0.7)
+    for yi, cnt, txt in zip(y2, pub_counts, labels_txt):
+        ax2.text(cnt + 8, yi, txt, va="center", ha="left", fontsize=6.5, fontweight="bold", color="#263238")
 
     ax2.set_yticks(y2)
-    ax2.set_yticklabels(mods, fontsize=7.6)
-    ax2.set_xlim(0, 205)
-    ax2.set_xlabel("Clean Parallel Kernel Time (seconds)")
-    ax2.set_title("B. 92 Quaternary Codes in Lean 4 (361 Code Theorems)", fontsize=9.6)
+    ax2.set_yticklabels(mods, fontsize=6.6)
+    ax2.set_xlim(0, 745)
+    ax2.set_ylim(-1.42, len(mods) - 0.35)
+    ax2.set_xlabel("Public Kernel-Verified Theorems (1,656 public / 2,049 total)")
+    ax2.set_title("B. 22-Module Lean 4 Engine (189 Codes + 385 Bounds)", fontsize=9.1)
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
-    ax2.text(0.98, 0.94, "Zero Mathlib · Zero sorry · Zero native_decide\nBuild 2m 42s · leanchecker 1m 23s (exit 0)",
-             transform=ax2.transAxes, ha="right", va="top", fontsize=6.5,
-             bbox=dict(boxstyle="round,pad=0.35", facecolor="#F8FAFC", edgecolor="#B0BEC5"))
+    ax2.text(372.5, -0.90,
+             "Zero Mathlib · Zero sorry · Zero native_decide · Standard axioms only\n"
+             "14,217 lines · Clean build 5m 55s · leanchecker 3m 01s (exit 0)",
+             ha="center", va="center", fontsize=6.2, color="#1E293B",
+             bbox=dict(boxstyle="round,pad=0.34", facecolor="#F8FAFC", edgecolor="#90A4AE", linewidth=0.7))
 
-    plt.subplots_adjust(left=0.075, right=0.98, top=0.89, bottom=0.15, wspace=0.36)
+    plt.subplots_adjust(left=0.066, right=0.985, top=0.89, bottom=0.14, wspace=0.50)
     fig.savefig(FIG_DIR / "fig2_lean4_quaternary_verification.png")
     fig.savefig(FIG_DIR / "fig2_lean4_quaternary_verification.svg")
     fig.savefig(FIG_DIR / "fig2_lean4_quaternary_verification.pdf")

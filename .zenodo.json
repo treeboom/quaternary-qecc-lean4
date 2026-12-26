@@ -1,7 +1,7 @@
 {
   "upload_type": "software",
   "title": "Explicit Quaternary Stabilizer Codes via F_4-Multiplier Puncturing and Mathlib-Free Lean 4 Kernel Verification",
-  "description": "Standalone Lean 4.37.1 formal verification library (QECCProof: 92 formalized quaternary stabilizer codes, 490 theorems across 4,129 lines; zero Mathlib, zero SAT/SMT oracles, zero sorry, zero native_decide; externally replayed via leanchecker), complete Grassl [Hx | Hz] stabilizer check matrices for 176 direct pure quaternary (q = 4) codes (140 novel / 134 propagation-irreducible across all eight audited December 2026 sources, resolving 304 open q = 4 cells including all 16 exact-optimal [[47..62, 36..51, 5]]_4 codes and +2 distance jumps [[48, 19, 11]]_4 and [[48, 22, 10]]_4), an executable Magma verification script, Git-tracked codetables.de/CertBounds CSV snapshots, and the accompanying manuscript (paper/main.pdf, paper/main.tex).",
+  "description": "Standalone Lean 4.37.1 formal verification library (QECCProof: 22 modules, 14,217 lines, 2,049 total / 1,656 public theorems; zero Mathlib, zero SAT/SMT/LP oracles, zero sorry, zero native_decide; externally replayed via leanchecker), formalizing all 189 quaternary stabilizer codes (all 13 parent codes + all 176 direct punctured codes: 163/176 direct and 11/13 parents 100% unconditional, plus both EGLOO parents' dual distances d_min(S) >= 40 and >= 15 proved unconditionally with 13 children reduced solely to parent isDistanceGe), all 16 exact-optimal [[47..62, 36..51, 5]]_4 closures proved purely inside Lean 4 via the quaternary MacWilliams identity and Delsarte LP dual certificates (ruling out pure and degenerate d >= 6 codes with zero external LP trust), and all 385 Tier-1 live / 304 Tier-3 novel propagated q = 4 table bounds (355/385 Tier-1 and 276/304 Tier-3 100% unconditional) via kernel-proved subcode, lengthening, and pure-shortening rules. Includes complete Grassl [Hx | Hz] stabilizer matrix bundles, an executable Magma verification script, Git-tracked codetables.de/CertBounds CSV snapshots, and the accompanying manuscript (paper/main.pdf, paper/main.tex).",
   "creators": [
     {
       "name": "Huibregtse, W. P."
@@ -14,9 +14,11 @@
     "quaternary stabilizer codes",
     "conformal-symplectic puncturing",
     "Lagrange-Vandermonde purity",
+    "MacWilliams identity",
+    "Delsarte linear programming bound",
     "formal verification",
     "Lean 4",
     "coding theory"
   ],
-  "notes": "Developed with extensive computational, formalization, and drafting assistance from Antigravity (Google DeepMind). All 92 formalized quaternary codes are independently checked by the standalone Lean 4.37.1 kernel (leanchecker QECCProof), and all 176 check matrices include self-contained Magma and Python verification scripts."
+  "notes": "Developed with extensive computational, formalization, and drafting assistance from Antigravity (Google DeepMind). All 22 Lean 4 modules (189 formalized quaternary codes, 16 internal MacWilliams LP exact-optimal upper bounds, and all 385 Tier-1 / 304 Tier-3 table bounds) are independently verified by the standalone Lean 4.37.1 kernel (leanchecker QECCProof, exit 0), and all 176 direct check matrices include self-contained Magma and Python verification scripts."
 }

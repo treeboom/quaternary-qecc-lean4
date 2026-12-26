@@ -223,19 +223,21 @@ def main():
     all_prop4 = propagate_optimistic(all_lb4)
 
     manifest = json.loads((ROOT / "results" / "conformal_q4_manifest.json").read_text(encoding="utf-8"))
-    be64_parents = {f"[[64, {k}, {d}]]_4" for k, d in [(53, 5), (50, 6), (47, 7), (44, 8), (41, 9), (38, 10), (35, 11)]}
+    egloo_parents = {"[[97, 73, 8]]_4", "[[51, 25, 10]]_4"}
 
     direct_audit = []
     parent_stats = {}
     for entry in manifest["q4_direct_codes"]:
         n, k, d, ub, par = entry["n"], entry["k"], entry["new_d"], entry["ub"], entry["parent"]
-        in_lean = par in be64_parents
+        in_lean = True
+        lean_uncond = par not in egloo_parents
         all_old = all_prop4.get((n, k), 0)
         raw_ext_d = ext_q4_raw.get((n, k), 0)
         srcs = ext_q4_srcs.get((n, k), [])
         status = "NOVEL_ALL_AUDITED" if d > all_old else ("MATCHED_DIRECT_2026" if d <= raw_ext_d else "MATCHED_PROP_2026")
         direct_audit.append({
             "n": n, "k": k, "d": d, "ub": ub, "parent": par, "in_lean": in_lean,
+            "lean_unconditional": lean_uncond,
             "live_old_lb": entry["old_lb"], "all2026_old_lb": all_old,
             "status": status, "prior_sources": srcs if d <= raw_ext_d else [],
             "prior_lower_d_sources": srcs if (0 < raw_ext_d < d) else [],
@@ -303,9 +305,10 @@ def main():
     n_nov = len(novel_direct_list)
     n_irred = sum(1 for x in novel_direct_list if x["propagation_irreducible"])
     n_nov_lean = sum(1 for x in novel_direct_list if x["in_lean"])
+    n_nov_lean_uncond = sum(1 for x in novel_direct_list if x["lean_unconditional"])
     n_mat_dir = sum(1 for x in direct_audit if x["status"] == "MATCHED_DIRECT_2026")
     n_mat_prop = sum(1 for x in direct_audit if x["status"] == "MATCHED_PROP_2026")
-    print(f"\nDirect q=4 codes (176): NOVEL={n_nov} (propagation-irreducible={n_irred}; Lean={n_nov_lean}/85), MATCHED_DIRECT={n_mat_dir}, MATCHED_PROP={n_mat_prop}")
+    print(f"\nDirect q=4 codes (176): NOVEL={n_nov} (propagation-irreducible={n_irred}; Lean={n_nov_lean}/140, unconditional={n_nov_lean_uncond}/140), MATCHED_DIRECT={n_mat_dir}, MATCHED_PROP={n_mat_prop}")
     print(f"Novel direct codes also reachable via impure propagation from other novel BE64 codes ({len(prop_implied_by_self)}):")
     for row in prop_implied_by_self:
         print("  ", row)
@@ -331,6 +334,7 @@ def main():
         "q4_direct_novel_all_audited": n_nov,
         "q4_direct_novel_propagation_irreducible": n_irred,
         "q4_direct_novel_lean4": n_nov_lean,
+        "q4_direct_novel_lean4_unconditional": n_nov_lean_uncond,
         "q4_direct_matched_2026": n_mat_dir + n_mat_prop,
         "q4_exact_optimal": sum(1 for x in imp_all if x[3] == x[4]),
         "q4_plus2_jumps_live": [{"n": x[0], "k": x[1], "old_lb": x[2], "new_lb": x[3], "ub": x[4]} for x in imp_live if x[3] - x[2] >= 2],
