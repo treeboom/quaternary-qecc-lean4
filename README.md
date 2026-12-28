@@ -19,7 +19,7 @@ This repository contains the complete, self-contained **Lean 4.37.1** formal ver
 *\*Audited Dec. 2026 collections (`scripts/audit_2026_prior_art.py`, reproducible offline against the Git-tracked 5,150-cell snapshots in `data/`): `verifyhash/coding-theory-records`, `verifyhash/boolean-circuits` (v1.4.0, Dec. 13, 2026; Zenodo `10.5281/zenodo.25159331`), `ramuza0113-sketch/qecc-codetables-2026`, `nondoli11/quaternary-code-records`, and `omar7550/stabilizer-codetables-records`. All 140 novel direct pure codes strictly beat every audited source; 134 are propagation-irreducible (the remaining 6 supply direct pure constructions at cells also reachable via impure propagation from our BE64 codes). Note: journal articles, preprints, and Zenodo records outside those eight named sources were not exhaustively audited.*
 
 ### Key Highlights
-- **16 Exact-Optimal Pure $d=5$ Codes — 100% Internal Lean 4 Optimality (Zero External LP Trust):** `[[n, n-11, 5]]_4` for every $n \in \{47, 48, \dots, 62\}$ — raising `codetables.de`, `CertBounds`, and all eight audited sources from `4–5` to **exact optimal `5`**. Both the pure lower bound $d_{\text{pure}} \ge 5$ (`CodeQ4_Records_D5`) and the impossibility of any pure or degenerate `[[n, n-11, >= 6]]_4` stabilizer code (`MacWilliamsLP` + `ExactOptimalD5Bounds`, via the formalized quaternary MacWilliams identity and exact integer Delsarte LP dual certificates) are proved purely inside the Lean 4 kernel.
+- **16 Exact-Optimal Pure $d=5$ Codes — 100% Internal Lean 4 Optimality (Zero External LP Trust):** `[[n, n-11, 5]]_4` for every $n \in \{47, 48, \dots, 62\}$ — raising `codetables.de`, `CertBounds`, and all eight audited sources from `4–5` to **exact optimal `5`**. Both the pure lower bound $d_{\mathrm{pure}} \ge 5$ (`CodeQ4_Records_D5`) and the impossibility of any pure or degenerate `[[n, n-11, >= 6]]_4` stabilizer code (`MacWilliamsLP` + `ExactOptimalD5Bounds`, via the formalized quaternary MacWilliams identity and exact integer Delsarte LP dual certificates) are proved purely inside the Lean 4 kernel.
 - **2 All-Source $+2$ Distance Jumps (Unconditionally Certified in Lean 4):** `[[48, 19, 11]]_4` (`9–15 -> 11–15`) and `[[48, 22, 10]]_4` (`8–13 -> 10–13`), unconditionally proved pure in Lean 4 with zero open hypotheses.
 - **All 189 Quaternary Stabilizer Codes & All 385 Table Bounds Formalized in Pure Lean 4 (`22` modules, `14,224` lines, `1,656` public / `2,049` total theorems):**
   - **11 of 13 parents & 163 of 176 direct children (100% UNCONDITIONAL):** All 7 length-64 Bierbrauer–Edel parents + 85 children ($\mathbb{F}_{64}$ Extended Lagrange–Vandermonde), all 3 length-85 Bierbrauer–Edel parents + 49 children ($\mathbb{F}_{256}$ Shifted Lagrange–Vandermonde), and `[[91, 79, 5]]_4` + 29 children ($\mathbb{F}_{16}$ constacyclic shift invariance + 30 sorted projective-ray certificates in $\mathbb{P}^3(\mathbb{F}_{16})$).
@@ -46,7 +46,7 @@ All 22 quaternary modules compile cleanly from scratch (`lake clean && lake buil
 ```bash
 magma results/certificates/verify_all_176_q4_records.m
 ```
-Verifies trace-symplectic commutativity $\operatorname{Tr}_{\mathbb{F}_4/\mathbb{F}_2}(H_X H_Z^T + H_Z H_X^T) = 0$ and exact $\mathbb{F}_2$-rank $2(n-k)$ for every direct code.
+Verifies trace-symplectic commutativity $\mathrm{Tr}_{\mathbb{F}_4/\mathbb{F}_2}(H_X H_Z^T + H_Z H_X^T) = 0$ and exact $\mathbb{F}_2$-rank $2(n-k)$ for every direct code.
 
 ### 3. Three-Tier Prior-Art Audit & Independent Python Verifiers
 ```bash
